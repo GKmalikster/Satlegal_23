@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="160" height="90">
+  <defs>
+    <radialGradient id="planetGrad" cx="42%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#444"/>
+      <stop offset="100%" stop-color="#111"/>
+    </radialGradient>
+    <radialGradient id="ringGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#8B1A1A"/>
+      <stop offset="60%" stop-color="#6B0000"/>
+      <stop offset="100%" stop-color="#3D0000"/>
+    </radialGradient>
+    <clipPath id="planetClip">
+      <circle cx="50" cy="38" r="22"/>
+    </clipPath>
+    <ellipse id="ringShape" cx="50" cy="38" rx="34" ry="9"/>
+  </defs>
+
+  <!-- Ring back half (behind planet) -->
+  <ellipse cx="50" cy="38" rx="34" ry="9"
+    fill="none" stroke="url(#ringGrad)" stroke-width="6" opacity="0.55"
+    stroke-dasharray="107 107" stroke-dashoffset="0"
+    transform="rotate(-18,50,38)"/>
+
+  <!-- Planet sphere -->
+  <circle cx="50" cy="38" r="22" fill="url(#planetGrad)"/>
+
+  <!-- Planet highlight -->
+  <ellipse cx="43" cy="30" rx="8" ry="5" fill="rgba(255,255,255,0.09)"/>
+
+  <!-- Ring front half (in front of planet) -->
+  <ellipse cx="50" cy="38" rx="34" ry="9"
+    fill="none" stroke="url(#ringGrad)" stroke-width="7"
+    stroke-dasharray="107 107" stroke-dashoffset="107"
+    transform="rotate(-18,50,38)"/>
+
+  <!-- SatLegal text -->
+  <text x="107" y="33" font-family="'Segoe UI',Arial,sans-serif" font-size="20" font-weight="900" letter-spacing="-0.5" fill="#111">
+    <tspan fill="#1A1A1A">Sat</tspan><tspan fill="#1A6B1A">Legal</tspan>
+  </text>
+
+  <!-- Tagline -->
+  <text x="108" y="47" font-family="'Segoe UI',Arial,sans-serif" font-size="8.5" fill="#555" letter-spacing="0.3">Legalities Simplified</text>
+
+  <!-- Divider line -->
+  <line x1="80" y1="20" x2="80" y2="56" stroke="#ddd" stroke-width="1"/>
+</svg>

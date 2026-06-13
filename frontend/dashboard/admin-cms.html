@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Content Manager – SatLegal Admin</title>
+  <style>
+/* ═══════════════════════════════════════════════════════════
+   SatLegal CMS – Indian Tricolor Theme (Saffron · White · Green)
+═══════════════════════════════════════════════════════════ */
+:root {
+  --sf-900:#7A3800;--sf-800:#B35100;--sf-700:#E07000;--sf-600:#FF8800;
+  --sf-500:#FF9933;--sf-400:#FFB366;--sf-300:#FFCC99;--sf-200:#FFE4C2;
+  --sf-100:#FFF4E6;--sf-50:#FFFAF4;
+  --gr-900:#062206;--gr-800:#0D3D0D;--gr-700:#145214;--gr-600:#1A6B1A;
+  --gr-500:#138808;--gr-400:#2EAD22;--gr-300:#5CC852;--gr-200:#A8E8A4;
+  --gr-100:#D4F5D2;--gr-50:#F0FBF0;
+  --primary:var(--sf-500);--success:var(--gr-500);
+  --dark:var(--gr-800);--dark2:var(--gr-900);
+  --danger:#C0392B;--danger-lt:#FDECEA;
+  --text:#1A1A1A;--text-light:#6B7280;
+  --border:#E5E7EB;--bg:#F4F6F9;--white:#FFFFFF;
+  --shadow:0 2px 12px rgba(19,136,8,0.08);
+  --radius:8px;--font:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--sf-700);text-decoration:none}
+
+/* ── Topbar ── */
+.topbar{
+  background:var(--gr-800);color:#fff;
+  height:58px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 24px;position:sticky;top:0;z-index:200;
+  border-bottom:4px solid transparent;
+  border-image:linear-gradient(to right,var(--sf-500) 33%,#fff 33% 66%,var(--gr-400) 66%) 1;
+}
+.topbar-brand{font-size:19px;font-weight:900;display:flex;align-items:center;gap:10px}
+.topbar-brand span.sat{color:var(--sf-400)}
+.topbar-brand span.legal{color:var(--gr-300)}
+.topbar-badge{background:var(--sf-600);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:1px}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.topbar-user{font-size:13px;color:rgba(255,255,255,.7)}
+
+/* ── Layout ── */
+.layout{display:flex;flex:1;overflow:hidden}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:230px;background:var(--gr-900);color:#fff;
+  flex-shrink:0;overflow-y:auto;
+  border-right:1px solid rgba(255,255,255,0.05);
+}
+.sidebar::before{content:'';display:block;height:3px;background:linear-gradient(to right,var(--sf-500) 33%,#fff 33% 66%,var(--gr-400) 66%)}
+.sb-section{font-size:10px;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.2px;font-weight:700;padding:14px 16px 5px}
+.sb-link{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 16px;font-size:13px;color:rgba(255,255,255,.78);
+  cursor:pointer;transition:all 0.15s;border-left:3px solid transparent;
+  user-select:none;
+}
+.sb-link:hover{background:rgba(255,255,255,.07);color:#fff}
+.sb-link.active{background:rgba(255,153,51,.15);color:var(--sf-300);border-left-color:var(--sf-500)}
+.sb-link .icon{font-size:15px;width:20px;text-align:center}
+.sb-link .unsaved-dot{width:7px;height:7px;background:var(--sf-400);border-radius:50%;margin-left:auto;display:none}
+.sb-link.dirty .unsaved-dot{display:block}
+
+/* ── Main Content ── */
+.main{flex:1;overflow-y:auto;padding:28px}
+.panel{display:none}
+.panel.active{display:block}
+
+/* ── Panel Header ── */
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+.panel-title{font-size:20px;font-weight:800;color:var(--gr-800);display:flex;align-items:center;gap:8px}
+.panel-title .icon{font-size:22px}
+
+/* ── Cards ── */
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px;border:1px solid var(--border)}
+.card-title{font-size:14px;font-weight:700;color:var(--gr-800);margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--sf-100);display:flex;align-items:center;gap:6px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* ── Forms ── */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--gr-700);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field textarea,.field select{
+  width:100%;padding:9px 12px;border:1.5px solid var(--border);
+  border-radius:var(--radius);font-size:13px;font-family:var(--font);
+  transition:border-color 0.2s,box-shadow 0.2s;background:#fff;
+}
+.field input:focus,.field textarea:focus,.field select:focus{
+  outline:none;border-color:var(--sf-500);box-shadow:0 0 0 3px rgba(255,153,51,.15)
+}
+.field textarea{resize:vertical;min-height:80px}
+.field .hint{font-size:11px;color:var(--text-light);margin-top:4px}
+.char-count{font-size:11px;color:var(--text-light);text-align:right;margin-top:3px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--radius);border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all 0.2s;text-decoration:none;white-space:nowrap;font-family:var(--font)}
+.btn-primary{background:var(--sf-500);color:#fff}.btn-primary:hover{background:var(--sf-700)}
+.btn-success{background:var(--gr-500);color:#fff}.btn-success:hover{background:var(--gr-700)}
+.btn-outline{background:transparent;border:2px solid var(--sf-500);color:var(--sf-700)}.btn-outline:hover{background:var(--sf-50)}
+.btn-dark{background:var(--gr-800);color:#fff}.btn-dark:hover{background:var(--gr-900)}
+.btn-danger{background:var(--danger);color:#fff}.btn-danger:hover{background:#962D22}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-lg{padding:11px 26px;font-size:14px}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ── Repeater (array items) ── */
+.repeater{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.repeater-item{padding:14px;background:#fff;border-bottom:1px solid var(--border);position:relative}
+.repeater-item:last-child{border-bottom:none}
+.repeater-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.repeater-item-title{font-size:12px;font-weight:700;color:var(--text-light);text-transform:uppercase}
+.repeater-add{display:flex;justify-content:center;padding:10px;background:var(--bg);border-top:1px dashed var(--border);cursor:pointer;font-size:13px;color:var(--sf-700);font-weight:600;transition:background 0.2s}
+.repeater-add:hover{background:var(--sf-50)}
+
+/* ── Tags input ── */
+.tags-input{display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1.5px solid var(--border);border-radius:var(--radius);background:#fff;min-height:44px;cursor:text}
+.tags-input:focus-within{border-color:var(--sf-500);box-shadow:0 0 0 3px rgba(255,153,51,.15)}
+.tag{background:var(--sf-100);color:var(--sf-800);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px}
+.tag-del{cursor:pointer;color:var(--sf-600);font-weight:700;font-size:14px;line-height:1}
+.tags-input input{border:none;outline:none;font-size:13px;min-width:120px;flex:1;background:transparent;padding:2px 4px;font-family:var(--font)}
+
+/* ── Preview Box ── */
+.preview-box{background:var(--gr-900);color:#fff;border-radius:var(--radius);padding:16px;margin-top:12px;font-size:13px;line-height:1.8}
+.preview-box .pv-label{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.preview-hero-badge{display:inline-block;background:rgba(255,153,51,.3);border:1px solid rgba(255,153,51,.5);padding:3px 12px;border-radius:20px;font-size:11px;margin-bottom:8px}
+.preview-hero-h1{font-size:22px;font-weight:900;line-height:1.2;color:#fff;margin-bottom:6px}
+.preview-hero-span{color:#FFD580}
+.preview-hero-sub{font-size:13px;color:rgba(255,255,255,.8);margin-bottom:10px}
+.preview-stat-row{display:flex;gap:18px;flex-wrap:wrap}
+.preview-stat{text-align:center}
+.preview-stat-num{font-size:18px;font-weight:800;color:#fff}
+.preview-stat-lbl{font-size:10px;color:rgba(255,255,255,.7)}
+
+/* ── JSON editor ── */
+.json-editor{font-family:'Courier New',monospace;font-size:12px;background:#0d1117;color:#e6edf3;border:1px solid #30363d;border-radius:var(--radius);padding:14px;white-space:pre;overflow-x:auto;min-height:200px;resize:vertical;width:100%}
+
+/* ── Save status bar ── */
+.status-bar{
+  position:fixed;bottom:0;left:0;right:0;height:34px;
+  background:var(--gr-800);color:rgba(255,255,255,.65);
+  display:flex;align-items:center;padding:0 20px;font-size:12px;gap:14px;
+  border-top:2px solid var(--sf-500);z-index:300
+}
+.status-indicator{width:8px;height:8px;border-radius:50%;background:var(--gr-400)}
+.status-indicator.unsaved{background:var(--sf-500);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* ── Toast ── */
+#toast{
+  position:fixed;top:72px;right:20px;
+  background:#fff;border-radius:var(--radius);
+  box-shadow:0 4px 20px rgba(0,0,0,.15);
+  padding:12px 18px;font-size:13px;
+  display:flex;align-items:center;gap:8px;
+  z-index:500;transform:translateX(120%);transition:transform 0.3s;
+  border-left:4px solid var(--gr-500);min-width:260px
+}
+#toast.show{transform:translateX(0)}
+#toast.error{border-left-color:var(--danger)}
+
+/* ── Section Tabs ── */
+.sec-tabs{display:flex;gap:2px;border-bottom:2px solid var(--border);margin-bottom:20px;overflow-x:auto}
+.sec-tab{padding:9px 16px;font-size:13px;font-weight:600;color:var(--text-light);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all 0.15s}
+.sec-tab:hover{color:var(--sf-700)}
+.sec-tab.active{color:var(--sf-700);border-bottom-color:var(--sf-500);background:var(--sf-50)}
+
+/* ── Back to Dashboard link ── */
+.back-link{font-size:13px;color:rgba(255,255,255,.65);display:flex;align-items:center;gap:6px;transition:color 0.15s}
+.back-link:hover{color:#fff;text-decoration:none}
+
+/* ── Announcements banner preview ── */
+.banner-preview{background:linear-gradient(90deg,var(--gr-900),var(--gr-800));color:#fff;padding:10px 20px;text-align:center;font-size:13px;border-bottom:3px solid var(--sf-500);border-radius:var(--radius);margin-top:12px}
+
+/* ── Toggle ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-label{font-size:13px;font-weight:600;color:var(--text)}
+.toggle-desc{font-size:11px;color:var(--text-light);margin-top:2px}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#ccc;border-radius:22px;cursor:pointer;transition:0.2s}
+.toggle-slider:before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:0.2s}
+.toggle input:checked+.toggle-slider{background:var(--gr-500)}
+.toggle input:checked+.toggle-slider:before{transform:translateX(20px)}
+
+/* ── Breadcrumb ── */
+.breadcrumb{font-size:12px;color:var(--text-light);margin-bottom:18px;display:flex;align-items:center;gap:6px}
+.breadcrumb span{color:var(--text)}
+
+/* ── Responsive ── */
+@media(max-width:768px){
+  .sidebar{display:none}
+  .grid-2,.grid-3{grid-template-columns:1fr}
+  .main{padding:16px}
+}
+
+/* ── Law Firm Registry ── */
+.lf-spec-tag{background:var(--sf-50);border:1.5px solid var(--sf-200);color:var(--sf-800);font-size:11px;font-weight:600;padding:4px 12px;border-radius:14px;cursor:pointer;user-select:none;transition:.15s;display:inline-block}
+.lf-spec-tag:hover{background:var(--sf-100)}
+.lf-spec-tag.sel{background:var(--sf-500);color:#fff;border-color:var(--sf-500)}
+.lf-firm-row{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;background:#fff;display:flex;gap:14px;align-items:flex-start;margin-bottom:10px;transition:.2s}
+.lf-firm-row:hover{border-color:var(--sf-300);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.lf-firm-row.inactive{opacity:.6;border-style:dashed}
+.lf-firm-icon{width:42px;height:42px;border-radius:9px;background:var(--gr-50);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:1px solid var(--gr-100)}
+.lf-firm-body{flex:1;min-width:0}
+.lf-firm-name{font-size:14px;font-weight:800;color:var(--gr-800);margin-bottom:2px}
+.lf-firm-spec{font-size:11px;color:var(--gr-600);margin-bottom:3px}
+.lf-firm-meta{font-size:11px;color:var(--text-light);line-height:1.7}
+.lf-status-badge{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:7px}
+.lf-status-badge.active{background:var(--gr-50);color:var(--gr-600)}
+.lf-status-badge.inactive{background:#FDECEA;color:#C0392B}
+.lf-firm-actions{display:flex;gap:6px;flex-shrink:0;align-items:flex-start}
+.lf-act-btn{padding:5px 12px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;font-family:var(--font);border:none;transition:.15s}
+.lf-act-edit{background:var(--sf-100);color:var(--sf-700)}
+.lf-act-edit:hover{background:var(--sf-200)}
+.lf-act-toggle{background:var(--gr-50);color:var(--gr-700);border:1px solid var(--gr-200)}
+.lf-act-toggle:hover{background:var(--gr-100)}
+.lf-act-del{background:#FDECEA;color:#C0392B}
+.lf-act-del:hover{background:#fbd2ce}
+</style>
+</head>
+<body>
+<script>
+// ── Auth Guard ────────────────────────────────────────────
+(function(){
+  try{
+    const a=JSON.parse(localStorage.getItem('sl_admin_auth')||'null');
+    const expired=!a||!a.email||(Date.now()-a.loginTime>8*60*60*1000);
+    if(expired){localStorage.removeItem('sl_admin_auth');window.location.href='../auth/admin-login.html';}
+    else{document.addEventListener('DOMContentLoaded',function(){
+      const el=document.getElementById('adminLabel');
+      if(el)el.textContent=a.name||a.email;
+      const roleEl=document.getElementById('adminRole');
+      if(roleEl)roleEl.textContent=a.role||'admin';
+    });}
+  }catch(e){window.location.href='../auth/admin-login.html';}
+})();
+function adminLogout(){
+  if(!confirm('Sign out of Admin Console?'))return;
+  localStorage.removeItem('sl_admin_auth');
+  window.location.href='../auth/admin-login.html';
+}
+</script>
+
+<!-- ══════════ TOP BAR ══════════ -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <span><span class="sat">Sat</span><span class="legal">Legal</span></span>
+    <span class="topbar-badge">CMS</span>
+    <span style="font-size:13px;color:rgba(255,255,255,.5);font-weight:400">Content Manager</span>
+  </div>
+  <div class="topbar-actions">
+    <span class="topbar-user" id="adminLabel">Admin</span>
+    <span id="adminRole" style="font-size:11px;background:rgba(255,153,51,.2);color:var(--sf-400);padding:2px 8px;border-radius:8px;font-weight:700;text-transform:uppercase"></span>
+    <button class="btn btn-primary btn-sm" onclick="saveAll()" id="saveAllBtn">💾 Save All</button>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.1);color:#fff" onclick="exportJSON()">⬇ Export</button>
+    <button class="btn btn-sm" style="background:rgba(192,57,43,.25);color:#ff8a80;border:1px solid rgba(192,57,43,.3)" onclick="adminLogout()">🚪 Logout</button>
+    <a href="../index.html" class="back-link">← Site</a>
+  </div>
+</div>
+
+<!-- ══════════ LAYOUT ══════════ -->
+<div class="layout" style="padding-bottom:34px">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sb-section">Site Content</div>
+    <div class="sb-link active" onclick="switchPanel('hero',this)" data-panel="hero">
+      <span class="icon">🏠</span> Homepage Hero
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('features',this)" data-panel="features">
+      <span class="icon">⚡</span> Features Section
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('howitworks',this)" data-panel="howitworks">
+      <span class="icon">🔢</span> How It Works
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('lawsection',this)" data-panel="lawsection">
+      <span class="icon">⚖️</span> Laws Covered
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('cta',this)" data-panel="cta">
+      <span class="icon">📢</span> CTA Section
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('footer',this)" data-panel="footer">
+      <span class="icon">🔗</span> Footer
+      <span class="unsaved-dot"></span>
+    </div>
+
+    <div class="sb-section">Navigation</div>
+    <div class="sb-link" onclick="switchPanel('navbar',this)" data-panel="navbar">
+      <span class="icon">🧭</span> Navbar & Brand
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('wizard',this)" data-panel="wizard">
+      <span class="icon">🧙</span> Wizard Labels
+      <span class="unsaved-dot"></span>
+    </div>
+
+    <div class="sb-section">Pages</div>
+    <div class="sb-link" onclick="switchPanel('about',this)" data-panel="about">
+      <span class="icon">ℹ️</span> About Page
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('faq',this)" data-panel="faq">
+      <span class="icon">❓</span> FAQ
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('contact',this)" data-panel="contact">
+      <span class="icon">📞</span> Contact Info
+      <span class="unsaved-dot"></span>
+    </div>
+
+    <div class="sb-section">Platform</div>
+    <div class="sb-link" onclick="switchPanel('seo',this)" data-panel="seo">
+      <span class="icon">🔍</span> SEO / Meta Tags
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('banners',this)" data-panel="banners">
+      <span class="icon">📣</span> Announcements
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('settings',this)" data-panel="settings">
+      <span class="icon">⚙️</span> Site Settings
+      <span class="unsaved-dot"></span>
+    </div>
+    <div class="sb-link" onclick="switchPanel('rawjson',this)" data-panel="rawjson">
+      <span class="icon">{ }</span> Raw JSON
+      <span class="unsaved-dot"></span>
+    </div>
+
+    <div class="sb-section">About & Team</div>
+    <div class="sb-link" onclick="switchPanel('team',this)" data-panel="team">
+      <span class="icon">👥</span> Team Members
+    </div>
+    <div class="sb-link" onclick="switchPanel('custom-sections',this)" data-panel="custom-sections">
+      <span class="icon">🧩</span> Custom Sections
+    </div>
+    <div class="sb-section">Users & Team</div>
+    <div class="sb-link" onclick="switchPanel('users',this)" data-panel="users">
+      <span class="icon">👤</span> Users
+    </div>
+    <div class="sb-link" onclick="switchPanel('lawyers',this)" data-panel="lawyers">
+      <span class="icon">⚖️</span> Lawyers
+    </div>
+    <div class="sb-link" onclick="switchPanel('lawfirms',this)" data-panel="lawfirms">
+      <span class="icon">🏛️</span> Law Firm Registry
+    </div>
+
+    <div class="sb-section">Cases & Analytics</div>
+    <div class="sb-link" onclick="switchPanel('cases',this)" data-panel="cases">
+      <span class="icon">📁</span> Case Reports
+    </div>
+    <div class="sb-link" onclick="switchPanel('analytics',this)" data-panel="analytics">
+      <span class="icon">📊</span> Analytics & Leads
+    </div>
+  </nav>
+
+  <!-- ══════════ MAIN PANELS ══════════ -->
+  <main class="main">
+
+    <!-- ─── 1. HERO ─── -->
+    <section class="panel active" id="panel-hero">
+      <div class="breadcrumb">CMS <span>›</span> <span>Homepage Hero</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🏠</span> Homepage Hero Section</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('hero')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('hero')">💾 Save Hero</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏷️ Badge & Headline</div>
+        <div class="field">
+          <label>Hero Badge Text</label>
+          <input type="text" id="hero.badge" placeholder="🇮🇳 India's Legal Analysis Platform" oninput="markDirty('hero');updateHeroPreview()">
+          <div class="hint">Small pill shown above the main headline (emoji + short text)</div>
+        </div>
+        <div class="field">
+          <label>Headline – Main Text</label>
+          <input type="text" id="hero.h1" placeholder="Understand Your Legal Rights" oninput="markDirty('hero');updateHeroPreview()">
+        </div>
+        <div class="field">
+          <label>Headline – Highlighted Span (second line)</label>
+          <input type="text" id="hero.h1span" placeholder="Before You Pay a Lawyer" oninput="markDirty('hero');updateHeroPreview()">
+          <div class="hint">This text is shown on line 2 in a warm-gold highlight colour</div>
+        </div>
+        <div class="field">
+          <label>Subtitle / Sub-heading</label>
+          <textarea id="hero.subtitle" rows="2" placeholder="AI-powered analysis across 50+ Indian laws..." oninput="markDirty('hero');updateHeroPreview()"></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🖱️ CTA Buttons</div>
+        <div class="grid-2">
+          <div>
+            <div class="field">
+              <label>Primary Button Text</label>
+              <input type="text" id="hero.ctaPrimary" placeholder="Analyse My Case Free ↓" oninput="markDirty('hero')">
+            </div>
+            <div class="field">
+              <label>Primary Button URL</label>
+              <input type="text" id="hero.ctaPrimaryUrl" placeholder="#wizard" oninput="markDirty('hero')">
+            </div>
+          </div>
+          <div>
+            <div class="field">
+              <label>Secondary Button Text</label>
+              <input type="text" id="hero.ctaSecondary" placeholder="Create Account" oninput="markDirty('hero')">
+            </div>
+            <div class="field">
+              <label>Secondary Button URL</label>
+              <input type="text" id="hero.ctaSecondaryUrl" placeholder="/auth/signup.html" oninput="markDirty('hero')">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📊 Hero Stats (4 numbers shown below CTA)</div>
+        <div id="hero-stats-editor"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👁️ Live Preview</div>
+        <div class="preview-box" id="hero-preview">
+          <div class="pv-label">Preview</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── 2. FEATURES ─── -->
+    <section class="panel" id="panel-features">
+      <div class="breadcrumb">CMS <span>›</span> <span>Features Section</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">⚡</span> Features Section</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('features')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('features')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Section Title & Subtitle</div>
+        <div class="field"><label>Section Heading</label><input type="text" id="features.title" placeholder="Why SatLegal?" oninput="markDirty('features')"></div>
+        <div class="field"><label>Section Subtitle</label><input type="text" id="features.subtitle" placeholder="Get the clarity you need before making expensive legal decisions" oninput="markDirty('features')"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">✨ Feature Cards <span style="font-size:11px;font-weight:400;color:var(--text-light)">(Edit each card below)</span></div>
+        <div id="features-cards-editor"></div>
+        <div class="repeater-add" onclick="addFeatureCard()">＋ Add Feature Card</div>
+      </div>
+    </section>
+
+    <!-- ─── 3. HOW IT WORKS ─── -->
+    <section class="panel" id="panel-howitworks">
+      <div class="breadcrumb">CMS <span>›</span> <span>How It Works</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🔢</span> How It Works Section</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('howitworks')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('howitworks')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Section Title & Subtitle</div>
+        <div class="field"><label>Heading</label><input type="text" id="howitworks.title" placeholder="How It Works" oninput="markDirty('howitworks')"></div>
+        <div class="field"><label>Subtitle</label><input type="text" id="howitworks.subtitle" placeholder="Get your comprehensive legal analysis in 5 simple steps" oninput="markDirty('howitworks')"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🔢 Steps</div>
+        <div id="steps-editor"></div>
+        <div class="repeater-add" onclick="addStep()">＋ Add Step</div>
+      </div>
+    </section>
+
+    <!-- ─── 4. LAWS SECTION ─── -->
+    <section class="panel" id="panel-lawsection">
+      <div class="breadcrumb">CMS <span>›</span> <span>Laws Covered</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">⚖️</span> Laws Covered Section</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('lawsection')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('lawsection')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Heading & Subtitle</div>
+        <div class="field"><label>Section Heading</label><input type="text" id="lawsection.title" placeholder="50+ Indian Laws Covered" oninput="markDirty('lawsection')"></div>
+        <div class="field"><label>Subtitle</label><input type="text" id="lawsection.subtitle" placeholder="Including all new BNS & BNSS 2023 laws" oninput="markDirty('lawsection')"></div>
+        <div class="field"><label>CTA Button Text</label><input type="text" id="lawsection.ctaText" placeholder="Start Free Analysis →" oninput="markDirty('lawsection')"></div>
+        <div class="field"><label>CTA Button URL</label><input type="text" id="lawsection.ctaUrl" placeholder="/auth/signup.html" oninput="markDirty('lawsection')"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏷️ Law Pills <span style="font-size:11px;font-weight:400;color:var(--text-light)">— type a law name and press Enter or comma to add</span></div>
+        <div class="tags-input" id="laws-tags-input" onclick="this.querySelector('input').focus()">
+          <input type="text" placeholder="Type law name + Enter…" onkeydown="handleTagInput(event,'laws')" oninput="markDirty('lawsection')">
+        </div>
+        <div class="hint" style="margin-top:6px">These are the pill tags shown in the laws cloud on the homepage</div>
+      </div>
+    </section>
+
+    <!-- ─── 5. CTA ─── -->
+    <section class="panel" id="panel-cta">
+      <div class="breadcrumb">CMS <span>›</span> <span>CTA Section</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📢</span> CTA (Call to Action) Section</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('cta')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('cta')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><label>CTA Heading</label><input type="text" id="cta.heading" placeholder="Ready to Understand Your Rights?" oninput="markDirty('cta')"></div>
+        <div class="field"><label>CTA Sub-text</label><textarea id="cta.subtext" rows="2" placeholder="Join thousands of Indians who used SatLegal to understand their legal position before consulting a lawyer." oninput="markDirty('cta')"></textarea></div>
+        <div class="grid-2">
+          <div>
+            <div class="field"><label>Primary Button Text</label><input type="text" id="cta.ctaPrimary" placeholder="Start Free Analysis →" oninput="markDirty('cta')"></div>
+            <div class="field"><label>Primary Button URL</label><input type="text" id="cta.ctaPrimaryUrl" placeholder="/auth/signup.html" oninput="markDirty('cta')"></div>
+          </div>
+          <div>
+            <div class="field"><label>Secondary Button Text</label><input type="text" id="cta.ctaSecondary" placeholder="See How It Works" oninput="markDirty('cta')"></div>
+            <div class="field"><label>Secondary Button URL</label><input type="text" id="cta.ctaSecondaryUrl" placeholder="#how-it-works" oninput="markDirty('cta')"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── 6. FOOTER ─── -->
+    <section class="panel" id="panel-footer">
+      <div class="breadcrumb">CMS <span>›</span> <span>Footer</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🔗</span> Footer</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('footer')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('footer')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Footer Links</div>
+        <div id="footer-links-editor"></div>
+        <div class="repeater-add" onclick="addFooterLink()">＋ Add Link</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Disclaimer & Copyright</div>
+        <div class="field"><label>Disclaimer Text</label><textarea id="footer.disclaimer" rows="3" placeholder="⚠️ SatLegal provides legal information for educational purposes only..." oninput="markDirty('footer')"></textarea></div>
+        <div class="field"><label>Copyright Line</label><input type="text" id="footer.copyright" placeholder="© 2025 SatLegal. All rights reserved." oninput="markDirty('footer')"></div>
+      </div>
+    </section>
+
+    <!-- ─── 7. NAVBAR ─── -->
+    <section class="panel" id="panel-navbar">
+      <div class="breadcrumb">CMS <span>›</span> <span>Navbar & Brand</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🧭</span> Navbar & Brand</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('navbar')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('navbar')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">🏷️ Brand Name</div>
+        <div class="grid-2">
+          <div class="field"><label>Brand Part 1 (Saffron colour)</label><input type="text" id="navbar.brandPart1" placeholder="Sat" oninput="markDirty('navbar')"></div>
+          <div class="field"><label>Brand Part 2 (Green colour)</label><input type="text" id="navbar.brandPart2" placeholder="Legal" oninput="markDirty('navbar')"></div>
+        </div>
+        <div class="field"><label>Brand Suffix / TLD (superscript)</label><input type="text" id="navbar.brandSuffix" placeholder=".in" oninput="markDirty('navbar')"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Nav Links (Public – shown when logged out)</div>
+        <div id="nav-links-editor"></div>
+        <div class="repeater-add" onclick="addNavLink()">＋ Add Nav Link</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Auth Buttons (Logged-out state)</div>
+        <div class="grid-2">
+          <div>
+            <div class="field"><label>Login Button Text</label><input type="text" id="navbar.loginText" placeholder="Login" oninput="markDirty('navbar')"></div>
+            <div class="field"><label>Login Button URL</label><input type="text" id="navbar.loginUrl" placeholder="/auth/login.html" oninput="markDirty('navbar')"></div>
+          </div>
+          <div>
+            <div class="field"><label>Sign Up Button Text</label><input type="text" id="navbar.signupText" placeholder="Sign Up Free" oninput="markDirty('navbar')"></div>
+            <div class="field"><label>Sign Up Button URL</label><input type="text" id="navbar.signupUrl" placeholder="/auth/signup.html" oninput="markDirty('navbar')"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── 8. WIZARD LABELS ─── -->
+    <section class="panel" id="panel-wizard">
+      <div class="breadcrumb">CMS <span>›</span> <span>Wizard Labels</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🧙</span> Wizard Step Labels</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('wizard')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('wizard')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Progress Bar Labels</div>
+        <div id="wizard-tabs-editor"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Step Content</div>
+        <div id="wizard-steps-editor"></div>
+      </div>
+    </section>
+
+    <!-- ─── 9. ABOUT PAGE ─── -->
+    <section class="panel" id="panel-about">
+      <div class="breadcrumb">CMS <span>›</span> <span>About Page</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">ℹ️</span> About Page Content</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('about')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('about')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><label>Page Title</label><input type="text" id="about.title" placeholder="About SatLegal" oninput="markDirty('about')"></div>
+        <div class="field"><label>Tagline / Hero Subtitle</label><input type="text" id="about.tagline" placeholder="Empowering every Indian with legal knowledge" oninput="markDirty('about')"></div>
+        <div class="field"><label>Mission Statement</label><textarea id="about.mission" rows="4" placeholder="SatLegal was founded with a simple mission…" oninput="markDirty('about')"></textarea></div>
+        <div class="field"><label>Our Story</label><textarea id="about.story" rows="5" placeholder="Founded by legal tech enthusiasts…" oninput="markDirty('about')"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">👥 Team Members</div>
+        <div id="team-editor"></div>
+        <div class="repeater-add" onclick="addTeamMember()">＋ Add Team Member</div>
+      </div>
+    </section>
+
+    <!-- ─── 10. FAQ ─── -->
+    <section class="panel" id="panel-faq">
+      <div class="breadcrumb">CMS <span>›</span> <span>FAQ</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">❓</span> Frequently Asked Questions</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('faq')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('faq')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="field"><label>FAQ Page Title</label><input type="text" id="faq.title" placeholder="Frequently Asked Questions" oninput="markDirty('faq')"></div>
+        <div class="field"><label>FAQ Page Subtitle</label><input type="text" id="faq.subtitle" placeholder="Everything you need to know about SatLegal" oninput="markDirty('faq')"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">FAQ Items</div>
+        <div id="faq-editor"></div>
+        <div class="repeater-add" onclick="addFAQ()">＋ Add FAQ</div>
+      </div>
+    </section>
+
+    <!-- ─── 11. CONTACT ─── -->
+    <section class="panel" id="panel-contact">
+      <div class="breadcrumb">CMS <span>›</span> <span>Contact Info</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📞</span> Contact Information</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('contact')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('contact')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="field"><label>Email Address</label><input type="email" id="contact.email" placeholder="support@satlegal.in" oninput="markDirty('contact')"></div>
+          <div class="field"><label>Phone / WhatsApp</label><input type="text" id="contact.phone" placeholder="+91-XXXXXXXXXX" oninput="markDirty('contact')"></div>
+          <div class="field"><label>City / Location</label><input type="text" id="contact.city" placeholder="Mumbai, India" oninput="markDirty('contact')"></div>
+          <div class="field"><label>Business Hours</label><input type="text" id="contact.hours" placeholder="Mon–Sat, 9 AM – 7 PM IST" oninput="markDirty('contact')"></div>
+        </div>
+        <div class="field"><label>Address (optional)</label><textarea id="contact.address" rows="2" placeholder="123 Law Street, Andheri West, Mumbai – 400053" oninput="markDirty('contact')"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Social Links</div>
+        <div class="grid-2">
+          <div class="field"><label>Twitter / X</label><input type="text" id="contact.twitter" placeholder="https://twitter.com/satlegal" oninput="markDirty('contact')"></div>
+          <div class="field"><label>LinkedIn</label><input type="text" id="contact.linkedin" placeholder="https://linkedin.com/company/satlegal" oninput="markDirty('contact')"></div>
+          <div class="field"><label>Instagram</label><input type="text" id="contact.instagram" placeholder="https://instagram.com/satlegal" oninput="markDirty('contact')"></div>
+          <div class="field"><label>YouTube</label><input type="text" id="contact.youtube" placeholder="https://youtube.com/@satlegal" oninput="markDirty('contact')"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── 12. SEO ─── -->
+    <section class="panel" id="panel-seo">
+      <div class="breadcrumb">CMS <span>›</span> <span>SEO / Meta Tags</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🔍</span> SEO & Meta Tags</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('seo')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('seo')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Homepage</div>
+        <div class="field">
+          <label>Page Title (browser tab)</label>
+          <input type="text" id="seo.homeTitle" placeholder="SatLegal – AI-Powered Indian Legal Analysis" oninput="markDirty('seo');countChars(this,'seo.homeTitle',60)">
+          <div class="char-count" id="count-seo.homeTitle">0/60 chars</div>
+        </div>
+        <div class="field">
+          <label>Meta Description</label>
+          <textarea id="seo.homeDesc" rows="2" placeholder="Get AI-powered legal analysis across 50+ Indian laws..." oninput="markDirty('seo');countChars(this,'seo.homeDesc',160)"></textarea>
+          <div class="char-count" id="count-seo.homeDesc">0/160 chars</div>
+        </div>
+        <div class="field"><label>OG Image URL (for social sharing)</label><input type="text" id="seo.ogImage" placeholder="https://satlegal.in/og-image.png" oninput="markDirty('seo')"></div>
+        <div class="field"><label>Canonical URL</label><input type="text" id="seo.canonical" placeholder="https://satlegal.in" oninput="markDirty('seo')"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Keywords</div>
+        <div class="tags-input" id="seo-keywords-input" onclick="this.querySelector('input').focus()">
+          <input type="text" placeholder="Type keyword + Enter…" onkeydown="handleTagInput(event,'seo-keywords')" oninput="markDirty('seo')">
+        </div>
+        <div class="hint" style="margin-top:6px">Used for the &lt;meta name="keywords"&gt; tag</div>
+      </div>
+    </section>
+
+    <!-- ─── 13. BANNERS ─── -->
+    <section class="panel" id="panel-banners">
+      <div class="breadcrumb">CMS <span>›</span> <span>Announcements</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📣</span> Site Announcements & Banners</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('banners')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('banners')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Demo / Beta Banner (top of site)</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Show Demo Banner</div><div class="toggle-desc">Shows a sticky banner at the very top of every page</div></div>
+          <label class="toggle"><input type="checkbox" id="banners.showDemo" onchange="markDirty('banners');updateBannerPreview()"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="field" style="margin-top:14px"><label>Banner Text</label><input type="text" id="banners.demoText" placeholder="🧪 This is a demo version. Data resets regularly." oninput="markDirty('banners');updateBannerPreview()"></div>
+        <div id="banner-preview"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Alert / Announcement Bar</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Show Alert Bar</div><div class="toggle-desc">Dismissible info bar shown below the navbar</div></div>
+          <label class="toggle"><input type="checkbox" id="banners.showAlert" onchange="markDirty('banners')"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>Alert Type</label>
+          <select id="banners.alertType" onchange="markDirty('banners')">
+            <option value="info">ℹ️ Info (Blue/Saffron)</option>
+            <option value="success">✅ Success (Green)</option>
+            <option value="warning">⚠️ Warning (Amber)</option>
+            <option value="danger">🚨 Danger (Red)</option>
+          </select>
+        </div>
+        <div class="field"><label>Alert Text</label><textarea id="banners.alertText" rows="2" placeholder="🎉 New feature: BNS 2023 full coverage now live!" oninput="markDirty('banners')"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Maintenance Mode</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Enable Maintenance Mode</div><div class="toggle-desc">Redirects all non-admin visitors to a maintenance page</div></div>
+          <label class="toggle"><input type="checkbox" id="banners.maintenance" onchange="markDirty('banners')"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="field" style="margin-top:14px"><label>Maintenance Message</label><textarea id="banners.maintenanceText" rows="2" placeholder="We're updating SatLegal. We'll be back shortly!" oninput="markDirty('banners')"></textarea></div>
+        <div class="field"><label>Expected Downtime (shown to users)</label><input type="text" id="banners.maintenanceETA" placeholder="2 hours" oninput="markDirty('banners')"></div>
+      </div>
+    </section>
+
+    <!-- ─── 14. SETTINGS ─── -->
+    <section class="panel" id="panel-settings">
+      <div class="breadcrumb">CMS <span>›</span> <span>Site Settings</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">⚙️</span> Site Settings</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="resetSection('settings')">↺ Reset</button>
+          <button class="btn btn-primary btn-sm" onclick="saveSection('settings')">💾 Save</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">General</div>
+        <div class="grid-2">
+          <div class="field"><label>Site Name</label><input type="text" id="settings.siteName" placeholder="SatLegal" oninput="markDirty('settings')"></div>
+          <div class="field"><label>Site Domain</label><input type="text" id="settings.domain" placeholder="satlegal.in" oninput="markDirty('settings')"></div>
+          <div class="field"><label>Primary Language</label><select id="settings.lang" onchange="markDirty('settings')"><option value="en">English</option><option value="hi">Hindi</option><option value="mr">Marathi</option></select></div>
+          <div class="field"><label>Time Zone</label><select id="settings.timezone" onchange="markDirty('settings')"><option value="Asia/Kolkata">Asia/Kolkata (IST)</option><option value="UTC">UTC</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Feature Flags</div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">AI Analysis (Wizard)</div><div class="toggle-desc">Enable the 5-step legal analysis wizard on the homepage</div></div>
+          <label class="toggle"><input type="checkbox" id="settings.wizardEnabled" onchange="markDirty('settings')" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">User Registration</div><div class="toggle-desc">Allow new users to sign up</div></div>
+          <label class="toggle"><input type="checkbox" id="settings.registrationEnabled" onchange="markDirty('settings')" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">Lawyer Marketplace</div><div class="toggle-desc">Enable the "Find a Lawyer" feature for users</div></div>
+          <label class="toggle"><input type="checkbox" id="settings.lawyerMarketEnabled" onchange="markDirty('settings')" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div><div class="toggle-label">User Reviews</div><div class="toggle-desc">Allow users to review lawyers</div></div>
+          <label class="toggle"><input type="checkbox" id="settings.reviewsEnabled" onchange="markDirty('settings')"><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Import / Export Content</div>
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:14px">Export all CMS content as a JSON file. You can import it back anytime to restore or migrate content.</p>
+        <div class="btn-group">
+          <button class="btn btn-dark" onclick="exportJSON()">⬇️ Export content.json</button>
+          <label class="btn btn-outline" style="cursor:pointer">
+            ⬆️ Import JSON <input type="file" accept=".json" style="display:none" onchange="importJSON(event)">
+          </label>
+          <button class="btn btn-danger btn-sm" onclick="confirmReset()">🗑️ Reset All Content</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── 15. RAW JSON ─── -->
+    <section class="panel" id="panel-rawjson">
+      <div class="breadcrumb">CMS <span>›</span> <span>Raw JSON Editor</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">{ }</span> Raw JSON Editor</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="refreshRawJSON()">↺ Refresh</button>
+          <button class="btn btn-primary btn-sm" onclick="applyRawJSON()">✅ Apply JSON</button>
+        </div>
+      </div>
+      <div class="card">
+        <p style="font-size:13px;color:var(--text-light);margin-bottom:12px">Advanced: edit the entire content object directly as JSON. Click <strong>Apply JSON</strong> to load it into the editors.</p>
+        <textarea class="json-editor" id="raw-json-editor" rows="30" spellcheck="false"></textarea>
+      </div>
+    </section>
+
+    <!-- ─── USERS PANEL ─── -->
+    <section class="panel" id="panel-users">
+      <div class="breadcrumb">CMS <span>›</span> <span>Users</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">👤</span> User Management</div>
+        <div class="btn-group">
+          <input type="text" id="userSearch" placeholder="Search by name or email…" oninput="filterUsers()" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;width:220px">
+          <select id="userRoleFilter" onchange="filterUsers()" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px">
+            <option value="">All Roles</option>
+            <option value="user">Users</option>
+            <option value="lawyer">Lawyers</option>
+            <option value="admin">Admins</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 20px;background:var(--bg);border-bottom:1px solid var(--border);display:flex;gap:16px;font-size:13px">
+          <span>Total: <strong id="userCount">—</strong></span>
+          <span>Active: <strong id="userActive">—</strong></span>
+          <span>Lawyers: <strong id="userLawyers">—</strong></span>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px" id="usersTable">
+            <thead>
+              <tr style="background:var(--gr-800);color:#fff">
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Name</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Email</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Role</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Joined</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <tr><td colspan="5" style="padding:32px;text-align:center;color:var(--text-light)">Loading users…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── LAWYERS PANEL ─── -->
+    <section class="panel" id="panel-lawyers">
+      <div class="breadcrumb">CMS <span>›</span> <span>Lawyers</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">⚖️</span> Lawyer Registrations</div>
+        <div class="btn-group">
+          <select id="lawyerStatusFilter" onchange="filterLawyers()" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px">
+            <option value="">All Status</option>
+            <option value="pending">Pending Approval</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+      </div>
+      <!-- Pending approvals alert -->
+      <div id="lawyerPendingAlert" class="card" style="background:var(--sf-50);border-left:4px solid var(--sf-500);padding:14px 18px;display:none">
+        <strong style="color:var(--sf-800)">⚠️ Pending lawyer approvals!</strong>
+        <span id="lawyerPendingCount" style="color:var(--sf-700);font-size:13px;margin-left:8px"></span>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px" id="lawyersTable">
+            <thead>
+              <tr style="background:var(--gr-800);color:#fff">
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Name</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Email</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Specialisation</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Bar No.</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Status</th>
+                <th style="padding:11px 16px;text-align:left;font-weight:600">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="lawyersTableBody">
+              <tr><td colspan="6" style="padding:32px;text-align:center;color:var(--text-light)">Loading lawyers…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── ANALYTICS PANEL ─── -->
+    <section class="panel" id="panel-analytics">
+      <div class="breadcrumb">CMS <span>›</span> <span>Analytics & Leads</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">📊</span> Analytics & Leads</div>
+        <div class="btn-group">
+          <a href="/dashboard/admin-analytics.html" class="btn btn-dark btn-sm">Full Analytics Dashboard →</a>
+        </div>
+      </div>
+
+      <!-- Quick KPI cards -->
+      <div class="grid-3" style="margin-bottom:20px">
+        <div class="card" style="text-align:center;padding:20px">
+          <div style="font-size:32px;font-weight:900;color:var(--gr-800)" id="kpi-users">—</div>
+          <div style="font-size:12px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-top:4px">Total Users</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px">
+          <div style="font-size:32px;font-weight:900;color:var(--sf-600)" id="kpi-searches">—</div>
+          <div style="font-size:12px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-top:4px">Law Searches</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px">
+          <div style="font-size:32px;font-weight:900;color:var(--gr-600)" id="kpi-lawyers">—</div>
+          <div style="font-size:12px;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;margin-top:4px">Active Lawyers</div>
+        </div>
+      </div>
+
+      <!-- Top searched laws -->
+      <div class="card">
+        <div class="card-title">🔍 Top Searched Laws (Last 30 Days)</div>
+        <div id="topLawsChart">
+          <div style="color:var(--text-light);font-size:13px;text-align:center;padding:24px">Loading data…</div>
+        </div>
+      </div>
+
+      <!-- Recent inquiries -->
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+          <div class="card-title" style="margin:0;border:none;padding:0">📋 Recent Case Inquiries</div>
+          <select id="inquiryFilter" onchange="loadInquiries()" style="padding:6px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px">
+            <option value="all">All</option>
+            <option value="family">Family</option>
+            <option value="property">Property</option>
+            <option value="criminal">Criminal</option>
+            <option value="cyber">Cyber</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:var(--bg)">
+                <th style="padding:10px 16px;text-align:left;color:var(--text-light);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px">User</th>
+                <th style="padding:10px 16px;text-align:left;color:var(--text-light);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px">Issue Summary</th>
+                <th style="padding:10px 16px;text-align:left;color:var(--text-light);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px">Laws Detected</th>
+                <th style="padding:10px 16px;text-align:left;color:var(--text-light);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px">Date</th>
+              </tr>
+            </thead>
+            <tbody id="inquiriesTableBody">
+              <tr><td colspan="4" style="padding:32px;text-align:center;color:var(--text-light)">Loading inquiries…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TEAM MEMBERS PANEL ═══ -->
+    <section class="panel" id="panel-team">
+      <div class="panel-header">
+        <h2 class="panel-title">👥 Team Members</h2>
+        <p class="panel-desc">Manage the team members displayed on the About Us page. Changes are saved to CMS and reflected on the site.</p>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--gr-800)">Add New Team Member</h3>
+        <div class="grid-2" style="gap:12px;margin-bottom:12px">
+          <div><label class="field-label">Full Name *</label><input class="field-input" id="tm-name" placeholder="Dr. Rajesh Kumar"/></div>
+          <div><label class="field-label">Designation *</label><input class="field-input" id="tm-role" placeholder="Founder & CEO"/></div>
+          <div><label class="field-label">Specialisation</label><input class="field-input" id="tm-spec" placeholder="Constitutional Law, Supreme Court"/></div>
+          <div><label class="field-label">Experience</label><input class="field-input" id="tm-exp" placeholder="20+ years"/></div>
+          <div><label class="field-label">LinkedIn URL</label><input class="field-input" id="tm-linkedin" placeholder="https://linkedin.com/in/..."/></div>
+          <div><label class="field-label">Avatar Initials or Emoji</label><input class="field-input" id="tm-avatar" placeholder="RK" maxlength="3"/></div>
+        </div>
+        <div><label class="field-label">Bio (1-2 sentences)</label><textarea class="field-input" id="tm-bio" rows="2" placeholder="Brief description of their background and contribution..."></textarea></div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="addTeamMember()">➕ Add Team Member</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--gr-800)">Current Team Members</h3>
+        <div id="teamList"></div>
+      </div>
+    </section>
+
+    <!-- ═══ CUSTOM SECTIONS PANEL ═══ -->
+    <section class="panel" id="panel-custom-sections">
+      <div class="panel-header">
+        <h2 class="panel-title">🧩 Custom Page Sections</h2>
+        <p class="panel-desc">Add custom sections (text blocks, announcements, call-to-action boxes) that appear on the homepage. Great for news, events, or special announcements.</p>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:var(--gr-800)">Add New Section</h3>
+        <div class="grid-2" style="gap:12px;margin-bottom:12px">
+          <div><label class="field-label">Section Title *</label><input class="field-input" id="cs-title" placeholder="Latest Updates"/></div>
+          <div><label class="field-label">Section Type</label>
+            <select class="field-input" id="cs-type">
+              <option value="announcement">📢 Announcement</option>
+              <option value="news">📰 News Item</option>
+              <option value="cta">🔗 Call to Action</option>
+              <option value="text">📝 Text Block</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-bottom:12px"><label class="field-label">Content *</label><textarea class="field-input" id="cs-content" rows="3" placeholder="Section content text..."></textarea></div>
+        <div class="grid-2" style="gap:12px">
+          <div><label class="field-label">CTA Button Text (optional)</label><input class="field-input" id="cs-btn-text" placeholder="Learn More"/></div>
+          <div><label class="field-label">CTA Button URL (optional)</label><input class="field-input" id="cs-btn-url" placeholder="https://..."/></div>
+        </div>
+        <div style="margin-top:12px;display:flex;align-items:center;gap:10px">
+          <input type="checkbox" id="cs-active" checked style="width:16px;height:16px;accent-color:var(--gr-500)"/>
+          <label for="cs-active" style="font-size:13px;font-weight:600">Active (visible on site)</label>
+        </div>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="addCustomSection()">➕ Add Section</button>
+      </div>
+      <div class="card">
+        <h3 style="font-size:14px;font-weight:700;margin-bottom:14px;color:var(--gr-800)">Active Custom Sections</h3>
+        <div id="customSectionsList"></div>
+      </div>
+    </section>
+
+    <!-- ═══ CASES PANEL ═══ -->
+    <section class="panel" id="panel-cases">
+      <div class="panel-header">
+        <h2 class="panel-title">📁 Case Reports</h2>
+        <p class="panel-desc">All case reports submitted through the SatLegal analyzer. Stored locally in the browser until backend is connected.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="caseSearch" placeholder="Search by case ID, phone, or issue..." oninput="filterCases()" style="padding:8px 14px;border:1px solid var(--border);border-radius:6px;font-size:13px;width:280px"/>
+            <select id="caseWinFilter" onchange="filterCases()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-size:13px">
+              <option value="">All Strength Levels</option>
+              <option value="Strong">Strong Cases</option>
+              <option value="Moderate">Moderate Cases</option>
+              <option value="Weak">Weak Cases</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button onclick="exportCasesCSV()" style="background:var(--gr-500);color:#fff;border:none;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer">⬇️ Export CSV</button>
+            <button onclick="clearAllCases()" style="background:var(--danger-lt);color:var(--danger);border:1px solid #FFCDD2;padding:8px 16px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer">🗑️ Clear All</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI row -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px" id="casesKPIs">
+        <div class="card" style="text-align:center;padding:16px">
+          <div style="font-size:26px;font-weight:900;color:var(--gr-700)" id="kpiTotal">0</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px">Total Cases</div>
+        </div>
+        <div class="card" style="text-align:center;padding:16px">
+          <div style="font-size:26px;font-weight:900;color:var(--gr-500)" id="kpiStrong">0</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px">Strong Cases</div>
+        </div>
+        <div class="card" style="text-align:center;padding:16px">
+          <div style="font-size:26px;font-weight:900;color:var(--sf-600)" id="kpiModerate">0</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px">Moderate Cases</div>
+        </div>
+        <div class="card" style="text-align:center;padding:16px">
+          <div style="font-size:26px;font-weight:900;color:var(--sf-500)" id="kpiAvgWin">0%</div>
+          <div style="font-size:12px;color:var(--text-light);margin-top:4px">Avg. Win Probability</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;font-size:13px">
+            <thead>
+              <tr style="background:var(--bg)">
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Case ID</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Phone</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Issue Summary</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Laws Matched</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Strength</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Evidence</th>
+                <th style="padding:10px 12px;text-align:left;font-size:11px;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Date</th>
+              </tr>
+            </thead>
+            <tbody id="casesTableBody">
+              <tr><td colspan="7" style="padding:40px;text-align:center;color:var(--text-light)">No cases submitted yet. Cases appear here when users complete the legal analysis flow.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── LAW FIRM REGISTRY PANEL ─── -->
+    <section class="panel" id="panel-lawfirms">
+      <div class="breadcrumb">CMS <span>›</span> <span>Law Firm Registry</span></div>
+      <div class="panel-header">
+        <div class="panel-title"><span class="icon">🏛️</span> Law Firm Registry</div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="loadFirmsPanel()">↺ Refresh</button>
+          <button class="btn btn-primary btn-sm" onclick="toggleLFForm()">+ Register New Firm</button>
+        </div>
+      </div>
+
+      <!-- Stats row -->
+      <div class="grid-3" style="margin-bottom:18px">
+        <div class="card" style="padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;color:var(--gr-500)" id="lf-stat-active">0</div>
+          <div style="font-size:12px;color:var(--text-light)">Active Firms</div>
+        </div>
+        <div class="card" style="padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;color:var(--sf-600)" id="lf-stat-total">0</div>
+          <div style="font-size:12px;color:var(--text-light)">Total Registered</div>
+        </div>
+        <div class="card" style="padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:900;color:var(--gr-700)" id="lf-stat-specs">0</div>
+          <div style="font-size:12px;color:var(--text-light)">Specialization Areas Covered</div>
+        </div>
+      </div>
+
+      <!-- Case type coverage -->
+      <div class="card" style="margin-bottom:18px">
+        <div class="card-title">🗺️ Case Type Coverage — Active Firms</div>
+        <div id="lf-coverage" style="display:flex;flex-wrap:wrap;gap:7px;min-height:28px">
+          <span style="font-size:13px;color:var(--text-light)">No firms registered yet.</span>
+        </div>
+      </div>
+
+      <!-- Add / Edit Form -->
+      <div class="card" id="lf-form-wrap" style="display:none;border:2px solid var(--sf-300);background:var(--sf-50)">
+        <div class="card-title" style="justify-content:space-between">
+          <span id="lf-form-title">➕ Register New Law Firm</span>
+          <button onclick="toggleLFForm()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-light)">✕</button>
+        </div>
+        <input type="hidden" id="lf-edit-idx" value="-1"/>
+        <div class="grid-2">
+          <div class="field">
+            <label>Firm Name *</label>
+            <input type="text" id="lf-name" placeholder="e.g. Sharma & Associates"/>
+          </div>
+          <div class="field">
+            <label>Bar Council Reg. No.</label>
+            <input type="text" id="lf-barno" placeholder="BCI/MH/2024/XXXX"/>
+          </div>
+          <div class="field">
+            <label>City *</label>
+            <input type="text" id="lf-city" placeholder="e.g. Mumbai"/>
+          </div>
+          <div class="field">
+            <label>State</label>
+            <select id="lf-state">
+              <option value="">Select State</option>
+              <option>Maharashtra</option><option>Delhi</option><option>Karnataka</option>
+              <option>Tamil Nadu</option><option>Gujarat</option><option>Rajasthan</option>
+              <option>Uttar Pradesh</option><option>West Bengal</option><option>Telangana</option>
+              <option>Andhra Pradesh</option><option>Kerala</option><option>Punjab</option>
+              <option>Haryana</option><option>Madhya Pradesh</option><option>Bihar</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Contact Phone *</label>
+            <input type="tel" id="lf-phone" placeholder="+91 98765 43210"/>
+          </div>
+          <div class="field">
+            <label>Email Address *</label>
+            <input type="email" id="lf-email" placeholder="firm@example.com"/>
+          </div>
+          <div class="field">
+            <label>Website URL</label>
+            <input type="url" id="lf-website" placeholder="https://firmname.com"/>
+          </div>
+          <div class="field">
+            <label>Consultation Fee (₹)</label>
+            <input type="number" id="lf-fee" value="2500" placeholder="2500"/>
+          </div>
+          <div class="field">
+            <label>Icon / Emoji</label>
+            <input type="text" id="lf-icon" value="⚖️" placeholder="⚖️" style="font-size:20px;text-align:center"/>
+          </div>
+          <div class="field">
+            <label>Status</label>
+            <select id="lf-status">
+              <option value="active">Active (visible to users)</option>
+              <option value="inactive">Inactive (hidden from users)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Specializations * (click to select all that apply)</label>
+          <div id="lf-spec-tags" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:5px">
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Family Law">Family Law</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Divorce & Matrimonial">Divorce & Matrimonial</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Criminal Law">Criminal Law</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Property & Real Estate">Property & Real Estate</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Civil Litigation">Civil Litigation</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Cyber Law">Cyber Law</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Labour & Employment">Labour & Employment</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="IP & Trademark">IP & Trademark</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Corporate & NCLT">Corporate & NCLT</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Succession & Inheritance">Succession & Inheritance</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="NRI Legal Matters">NRI Legal Matters</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Cheque Bounce">Cheque Bounce</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Land Acquisition">Land Acquisition</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Motor Accident Claims">Motor Accident Claims</span>
+            <span class="lf-spec-tag" onclick="this.classList.toggle('sel')" data-spec="Insolvency & IBC">Insolvency & IBC</span>
+          </div>
+        </div>
+        <div class="field" style="grid-column:1/-1">
+          <label>Short Bio / Description</label>
+          <textarea id="lf-bio" rows="2" placeholder="Brief overview of the firm, years of experience, notable practice areas..."></textarea>
+        </div>
+        <div class="btn-group" style="margin-top:6px">
+          <button class="btn btn-primary" onclick="saveFirmEntry()">✅ Save Firm</button>
+          <button class="btn btn-outline" onclick="toggleLFForm()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Firms list -->
+      <div class="card" id="lf-list-card">
+        <div class="card-title" style="justify-content:space-between">
+          <span>🏛️ Registered Law Firms</span>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="lf-search" placeholder="Search..." oninput="renderFirmsList()" style="padding:5px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;width:160px;font-family:var(--font)"/>
+            <select id="lf-filter" onchange="renderFirmsList()" style="padding:5px 10px;border:1.5px solid var(--border);border-radius:6px;font-size:12px;font-family:var(--font);background:#fff">
+              <option value="">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div id="lf-firms-list">
+          <div style="text-align:center;padding:32px;color:var(--text-light)">No firms registered yet. Click "Register New Firm" to add the first one.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ── Status Bar ── -->
+<div class="status-bar">
+  <span class="status-indicator" id="statusDot"></span>
+  <span id="statusText">All changes saved</span>
+  <span style="margin-left:auto;opacity:.5">SatLegal CMS v1.0 · Admin access only</span>
+</div>
+
+<!-- ── Toast ── -->
+<div id="toast"><span id="toast-icon">✅</span><span id="toast-msg">Saved!</span></div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   SatLegal CMS – Content Management System JavaScript
+══════════════════════════════════════════════════════════════ */
+
+// ── Default Content Config ────────────────────────────────────
+const DEFAULTS = {
+  hero: {
+    badge: "🇮🇳 India's Legal Analysis Platform",
+    h1: "Understand Your Legal Rights",
+    h1span: "Before You Pay a Lawyer",
+    subtitle: "AI-powered analysis across 50+ Indian laws. Answer targeted questions, select applicable laws, get documents checklist and win probability.",
+    ctaPrimary: "Analyse My Case Free ↓",
+    ctaPrimaryUrl: "#wizard",
+    ctaSecondary: "Create Account",
+    ctaSecondaryUrl: "/auth/signup.html",
+    stats: [
+      { num: "50+", label: "Indian Laws Covered" },
+      { num: "BNS", label: "& BNSS 2023" },
+      { num: "5-Step", label: "Guided Flow" },
+      { num: "AI", label: "Win Probability" }
+    ]
+  },
+  features: {
+    title: "Why SatLegal?",
+    subtitle: "Get the clarity you need before making expensive legal decisions",
+    cards: [
+      { icon: "⚖️", title: "50+ Laws Covered", desc: "From BNS/BNSS 2023 to Hindu Marriage Act, IT Act, RERA, Labour Laws – all major Indian laws in one place." },
+      { icon: "❓", title: "Guided Questions First", desc: "Answer 3-4 targeted questions before law mapping, so results are hyper-accurate and relevant to your situation." },
+      { icon: "📊", title: "Win Probability", desc: "AI-calculated win probability based on your evidence, facts, legal strength, and precedents." },
+      { icon: "📋", title: "Document Checklist", desc: "Know exactly which documents are critical and which are optional – no surprises when you meet a lawyer." },
+      { icon: "💾", title: "Save & Resume", desc: "Save all your analyses in your dashboard and pick up exactly where you left off." },
+      { icon: "🛡️", title: "Private & Secure", desc: "Your case details are encrypted and private. We never share your information without your permission." }
+    ]
+  },
+  howitworks: {
+    title: "How It Works",
+    subtitle: "Get your comprehensive legal analysis in 5 simple steps",
+    steps: [
+      { title: "Describe Issue", desc: "Tell us your situation in plain language." },
+      { title: "Answer Questions", desc: "3-4 targeted questions refine the analysis." },
+      { title: "Select Laws", desc: "Choose from AI-detected applicable laws." },
+      { title: "Get Documents", desc: "Complete checklist of required documents." },
+      { title: "Full Report", desc: "Win probability + full analysis (sign in required)." }
+    ]
+  },
+  lawsection: {
+    title: "50+ Indian Laws Covered",
+    subtitle: "Including all new BNS & BNSS 2023 laws",
+    ctaText: "Start Free Analysis →",
+    ctaUrl: "/auth/signup.html",
+    laws: ["Hindu Marriage Act 1955","BNS 2023 (replaces IPC)","BNSS 2023 (replaces CrPC)","IT Act 2000 (Cyber)","Hindu Succession Act 1956","Indian Succession Act","Guardians & Wards Act","DV Act 2005","Industrial Disputes Act","POSH Act 2013","Shops & Establishment Act","Transfer of Property Act","RERA 2016","Consumer Protection Act 2019","EPF Act","Gratuity Act","MGNREGA 2005","Motor Vehicles Act","NI Act (Cheque Bounce)","Partition Act","Specific Relief Act","Rent Control Acts"]
+  },
+  cta: {
+    heading: "Ready to Understand Your Rights?",
+    subtext: "Join thousands of Indians who used SatLegal to understand their legal position before consulting a lawyer.",
+    ctaPrimary: "Start Free Analysis →",
+    ctaPrimaryUrl: "/auth/signup.html",
+    ctaSecondary: "See How It Works",
+    ctaSecondaryUrl: "#how-it-works"
+  },
+  footer: {
+    links: [
+      { label: "About", url: "#" },
+      { label: "Privacy Policy", url: "#" },
+      { label: "Terms of Service", url: "#" },
+      { label: "Contact", url: "#" }
+    ],
+    disclaimer: "⚠️ Disclaimer: SatLegal provides legal information for educational purposes only. This is not legal advice. Always consult a qualified advocate for your specific situation.",
+    copyright: "© 2025 SatLegal. All rights reserved."
+  },
+  navbar: {
+    brandPart1: "Sat",
+    brandPart2: "Legal",
+    brandSuffix: ".in",
+    links: [],
+    loginText: "Login",
+    loginUrl: "/auth/login.html",
+    signupText: "Sign Up Free",
+    signupUrl: "/auth/signup.html"
+  },
+  wizard: {
+    tabs: ["Describe Issue","Quick Questions","Select Laws","Documents","Report"],
+    steps: [
+      { icon: "📝", title: "Describe Your Legal Issue", sub: "Tell us what happened in plain language. Our AI will ask a few targeted questions to understand your situation better before mapping the applicable laws." },
+      { icon: "❓", title: "A Few Quick Questions", sub: "These targeted questions help us identify the most relevant Indian laws for your specific situation. This takes less than a minute." },
+      { icon: "⚖️", title: "Applicable Laws Detected", sub: "Based on your description and answers, the following Indian laws may apply to your case. Select all that are relevant to your situation to proceed." },
+      { icon: "📋", title: "Documents You'll Need", sub: "Here is a complete checklist of documents required for your selected laws. Gather these before approaching a lawyer or court." },
+      { icon: "📊", title: "Your Analysis Is Ready", sub: "Your preliminary legal analysis has been completed. Sign in or create a free account to access your full report." }
+    ]
+  },
+  about: {
+    title: "About SatLegal",
+    tagline: "Empowering every Indian with accessible legal knowledge",
+    mission: "SatLegal was founded with a simple mission: to bridge the gap between Indians and their legal rights. Legal knowledge should not be a luxury – it should be accessible to every citizen.",
+    story: "Founded by legal technology enthusiasts who experienced first-hand how difficult it is to navigate India's complex legal landscape without expert help. We built SatLegal to make preliminary legal analysis fast, free, and accurate.",
+    team: [
+      { name: "Mukesh Malik", role: "Founder & CEO", bio: "Legal tech entrepreneur and advocate for accessible justice." }
+    ]
+  },
+  faq: {
+    title: "Frequently Asked Questions",
+    subtitle: "Everything you need to know about SatLegal",
+    items: [
+      { q: "Is SatLegal free to use?", a: "Yes! The legal analysis wizard is completely free. You only need to create a free account to save and access your full report." },
+      { q: "Is my case information confidential?", a: "Absolutely. Your case details are encrypted and stored securely. We never share your information with third parties." },
+      { q: "Does SatLegal replace a lawyer?", a: "No. SatLegal provides legal information and analysis to help you understand your rights and prepare for consultations. For actual legal advice and representation, always consult a qualified advocate." },
+      { q: "How accurate is the win probability?", a: "Our AI win probability is based on the information you provide and legal precedents. It is a preliminary estimate. A qualified lawyer can give a more accurate assessment based on all evidence." }
+    ]
+  },
+  contact: {
+    email: "support@satlegal.in",
+    phone: "+91-XXXXXXXXXX",
+    city: "Mumbai, India",
+    hours: "Mon–Sat, 9 AM – 7 PM IST",
+    address: "",
+    twitter: "",
+    linkedin: "",
+    instagram: "",
+    youtube: ""
+  },
+  seo: {
+    homeTitle: "SatLegal – AI-Powered Indian Legal Analysis",
+    homeDesc: "Get AI-powered legal analysis across 50+ Indian laws. Free 5-step guided analysis with win probability and document checklist.",
+    ogImage: "",
+    canonical: "https://satlegal.in",
+    keywords: ["Indian legal analysis","AI legal help India","SatLegal","BNS 2023","legal rights India"]
+  },
+  banners: {
+    showDemo: false,
+    demoText: "🧪 This is a demo version. Data resets regularly.",
+    showAlert: false,
+    alertType: "info",
+    alertText: "",
+    maintenance: false,
+    maintenanceText: "We're updating SatLegal. We'll be back shortly!",
+    maintenanceETA: "2 hours"
+  },
+  settings: {
+    siteName: "SatLegal",
+    domain: "satlegal.in",
+    lang: "en",
+    timezone: "Asia/Kolkata",
+    wizardEnabled: true,
+    registrationEnabled: true,
+    lawyerMarketEnabled: true,
+    reviewsEnabled: false
+  }
+};
+
+// ── State ─────────────────────────────────────────────────────
+let content = {};
+let dirtyPanels = new Set();
+const STORAGE_KEY = 'sl_cms_v1';
+
+// ── Init ──────────────────────────────────────────────────────
+function init() {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  content = saved ? deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), JSON.parse(saved)) : JSON.parse(JSON.stringify(DEFAULTS));
+  renderAllEditors();
+  updateStatusBar(false);
+
+  // Check auth
+  const token = localStorage.getItem('sl_token');
+  const user = localStorage.getItem('sl_user');
+  if (user) {
+    try { const u = JSON.parse(user); document.getElementById('adminLabel').textContent = u.name || 'Admin'; } catch(e){}
+  }
+}
+
+function deepMerge(target, source) {
+  for (const k in source) {
+    if (source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])) {
+      if (!target[k]) target[k] = {};
+      deepMerge(target[k], source[k]);
+    } else { target[k] = source[k]; }
+  }
+  return target;
+}
+
+// ── Panel Switching ───────────────────────────────────────────
+function switchPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'rawjson') refreshRawJSON();
+}
+
+// ── Dirty tracking ────────────────────────────────────────────
+function markDirty(section) {
+  dirtyPanels.add(section);
+  const link = document.querySelector(`[data-panel="${section}"]`);
+  if (link) link.classList.add('dirty');
+  updateStatusBar(true);
+}
+
+function clearDirty(section) {
+  dirtyPanels.delete(section);
+  const link = document.querySelector(`[data-panel="${section}"]`);
+  if (link) link.classList.remove('dirty');
+  if (dirtyPanels.size === 0) updateStatusBar(false);
+}
+
+// ── Status bar ────────────────────────────────────────────────
+function updateStatusBar(unsaved) {
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  if (unsaved) { dot.classList.add('unsaved'); txt.textContent = 'Unsaved changes…'; }
+  else { dot.classList.remove('unsaved'); txt.textContent = 'All changes saved · ' + new Date().toLocaleTimeString('en-IN'); }
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const icon = document.getElementById('toast-icon');
+  const msgEl = document.getElementById('toast-msg');
+  t.className = type === 'error' ? 'error' : '';
+  icon.textContent = type === 'error' ? '❌' : '✅';
+  msgEl.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── Save ──────────────────────────────────────────────────────
+function collectAllFormValues() {
+  // Collect simple fields
+  const inputs = document.querySelectorAll('[id*="."]');
+  inputs.forEach(el => {
+    const parts = el.id.split('.');
+    if (parts.length < 2) return;
+    const section = parts[0];
+    const key = parts.slice(1).join('.');
+    if (!content[section]) content[section] = {};
+    if (el.type === 'checkbox') content[section][key] = el.checked;
+    else content[section][key] = el.value;
+  });
+}
+
+function saveAll() {
+  collectAllFormValues();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+  dirtyPanels.forEach(s => clearDirty(s));
+  dirtyPanels.clear();
+  updateStatusBar(false);
+  showToast('All content saved successfully!');
+  // Try API save if available
+  trySaveToAPI();
+}
+
+function saveSection(section) {
+  collectAllFormValues();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+  clearDirty(section);
+  showToast(`${section.charAt(0).toUpperCase()+section.slice(1)} saved!`);
+  trySaveToAPI();
+}
+
+async function trySaveToAPI() {
+  try {
+    const token = localStorage.getItem('sl_token');
+    if (!token) return;
+    await fetch('/api/admin/content', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify(content)
+    });
+  } catch(e) { /* API not available, localStorage fallback is fine */ }
+}
+
+// ── Reset ─────────────────────────────────────────────────────
+function resetSection(section) {
+  if (!confirm(`Reset "${section}" to defaults? This will overwrite your current edits for this section.`)) return;
+  content[section] = JSON.parse(JSON.stringify(DEFAULTS[section]));
+  renderSection(section);
+  clearDirty(section);
+  showToast(`${section} reset to defaults`);
+}
+
+function confirmReset() {
+  if (!confirm('⚠️ Reset ALL content to defaults? This cannot be undone.')) return;
+  content = JSON.parse(JSON.stringify(DEFAULTS));
+  localStorage.removeItem(STORAGE_KEY);
+  renderAllEditors();
+  dirtyPanels.clear();
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('dirty'));
+  updateStatusBar(false);
+  showToast('All content reset to defaults');
+}
+
+// ── Export / Import ───────────────────────────────────────────
+function exportJSON() {
+  collectAllFormValues();
+  const blob = new Blob([JSON.stringify(content, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'satlegal-content.json';
+  a.click();
+  showToast('Exported content.json');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      content = deepMerge(JSON.parse(JSON.stringify(DEFAULTS)), imported);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(content));
+      renderAllEditors();
+      showToast('Content imported successfully!');
+    } catch(err) { showToast('Invalid JSON file', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+// ── Raw JSON ──────────────────────────────────────────────────
+function refreshRawJSON() {
+  collectAllFormValues();
+  document.getElementById('raw-json-editor').value = JSON.stringify(content, null, 2);
+}
+
+function applyRawJSON() {
+  try {
+    const val = document.getElementById('raw-json-editor').value;
+    content = JSON.parse(val);
+    renderAllEditors();
+    showToast('JSON applied to all editors');
+  } catch(e) { showToast('Invalid JSON: ' + e.message, 'error'); }
+}
+
+// ── Char counter ──────────────────────────────────────────────
+function countChars(el, id, max) {
+  const c = document.getElementById('count-' + id);
+  if (c) { c.textContent = `${el.value.length}/${max} chars`; c.style.color = el.value.length > max ? 'var(--danger)' : 'var(--text-light)'; }
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+
+function renderAllEditors() {
+  renderSection('hero');
+  renderSection('features');
+  renderSection('howitworks');
+  renderSection('lawsection');
+  renderSection('cta');
+  renderSection('footer');
+  renderSection('navbar');
+  renderSection('wizard');
+  renderSection('about');
+  renderSection('faq');
+  renderSection('contact');
+  renderSection('seo');
+  renderSection('banners');
+  renderSection('settings');
+  updateHeroPreview();
+  updateBannerPreview();
+}
+
+function setVal(id, val) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (el.type === 'checkbox') el.checked = !!val;
+  else el.value = val || '';
+}
+
+function renderSection(section) {
+  const d = content[section] || {};
+  switch(section) {
+    case 'hero':
+      setVal('hero.badge', d.badge);
+      setVal('hero.h1', d.h1);
+      setVal('hero.h1span', d.h1span);
+      setVal('hero.subtitle', d.subtitle);
+      setVal('hero.ctaPrimary', d.ctaPrimary);
+      setVal('hero.ctaPrimaryUrl', d.ctaPrimaryUrl);
+      setVal('hero.ctaSecondary', d.ctaSecondary);
+      setVal('hero.ctaSecondaryUrl', d.ctaSecondaryUrl);
+      renderHeroStats(d.stats || []);
+      break;
+    case 'features':
+      setVal('features.title', d.title);
+      setVal('features.subtitle', d.subtitle);
+      renderFeatureCards(d.cards || []);
+      break;
+    case 'howitworks':
+      setVal('howitworks.title', d.title);
+      setVal('howitworks.subtitle', d.subtitle);
+      renderSteps(d.steps || []);
+      break;
+    case 'lawsection':
+      setVal('lawsection.title', d.title);
+      setVal('lawsection.subtitle', d.subtitle);
+      setVal('lawsection.ctaText', d.ctaText);
+      setVal('lawsection.ctaUrl', d.ctaUrl);
+      renderTags('laws-tags-input', d.laws || [], 'laws');
+      break;
+    case 'cta':
+      setVal('cta.heading', d.heading);
+      setVal('cta.subtext', d.subtext);
+      setVal('cta.ctaPrimary', d.ctaPrimary);
+      setVal('cta.ctaPrimaryUrl', d.ctaPrimaryUrl);
+      setVal('cta.ctaSecondary', d.ctaSecondary);
+      setVal('cta.ctaSecondaryUrl', d.ctaSecondaryUrl);
+      break;
+    case 'footer':
+      renderFooterLinks(d.links || []);
+      setVal('footer.disclaimer', d.disclaimer);
+      setVal('footer.copyright', d.copyright);
+      break;
+    case 'navbar':
+      setVal('navbar.brandPart1', d.brandPart1);
+      setVal('navbar.brandPart2', d.brandPart2);
+      setVal('navbar.brandSuffix', d.brandSuffix);
+      renderNavLinks(d.links || []);
+      setVal('navbar.loginText', d.loginText);
+      setVal('navbar.loginUrl', d.loginUrl);
+      setVal('navbar.signupText', d.signupText);
+      setVal('navbar.signupUrl', d.signupUrl);
+      break;
+    case 'wizard':
+      renderWizardTabs(d.tabs || []);
+      renderWizardSteps(d.steps || []);
+      break;
+    case 'about':
+      setVal('about.title', d.title);
+      setVal('about.tagline', d.tagline);
+      setVal('about.mission', d.mission);
+      setVal('about.story', d.story);
+      renderTeam(d.team || []);
+      break;
+    case 'faq':
+      setVal('faq.title', d.title);
+      setVal('faq.subtitle', d.subtitle);
+      renderFAQItems(d.items || []);
+      break;
+    case 'contact':
+      ['email','phone','city','hours','address','twitter','linkedin','instagram','youtube'].forEach(k => setVal('contact.'+k, d[k]));
+      break;
+    case 'seo':
+      setVal('seo.homeTitle', d.homeTitle);
+      setVal('seo.homeDesc', d.homeDesc);
+      setVal('seo.ogImage', d.ogImage);
+      setVal('seo.canonical', d.canonical);
+      renderTags('seo-keywords-input', d.keywords || [], 'seo-keywords');
+      if(d.homeTitle) countChars({value:d.homeTitle}, 'seo.homeTitle', 60);
+      if(d.homeDesc) countChars({value:d.homeDesc}, 'seo.homeDesc', 160);
+      break;
+    case 'banners':
+      setVal('banners.showDemo', d.showDemo);
+      setVal('banners.demoText', d.demoText);
+      setVal('banners.showAlert', d.showAlert);
+      setVal('banners.alertType', d.alertType);
+      setVal('banners.alertText', d.alertText);
+      setVal('banners.maintenance', d.maintenance);
+      setVal('banners.maintenanceText', d.maintenanceText);
+      setVal('banners.maintenanceETA', d.maintenanceETA);
+      break;
+    case 'settings':
+      setVal('settings.siteName', d.siteName);
+      setVal('settings.domain', d.domain);
+      setVal('settings.lang', d.lang);
+      setVal('settings.timezone', d.timezone);
+      setVal('settings.wizardEnabled', d.wizardEnabled !== false);
+      setVal('settings.registrationEnabled', d.registrationEnabled !== false);
+      setVal('settings.lawyerMarketEnabled', d.lawyerMarketEnabled !== false);
+      setVal('settings.reviewsEnabled', !!d.reviewsEnabled);
+      break;
+  }
+}
+
+// ── Hero Stats ────────────────────────────────────────────────
+function renderHeroStats(stats) {
+  const c = document.getElementById('hero-stats-editor');
+  c.innerHTML = '<div class="repeater">' + stats.map((s,i) => `
+    <div class="repeater-item" id="hs-${i}">
+      <div class="repeater-item-header">
+        <span class="repeater-item-title">Stat #${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeHeroStat(${i})">✕ Remove</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Number/Value</label><input type="text" value="${esc(s.num)}" placeholder="50+" oninput="updateHeroStat(${i},'num',this.value);markDirty('hero');updateHeroPreview()"></div>
+        <div class="field"><label>Label</label><input type="text" value="${esc(s.label)}" placeholder="Indian Laws Covered" oninput="updateHeroStat(${i},'label',this.value);markDirty('hero');updateHeroPreview()"></div>
+      </div>
+    </div>
+  `).join('') + '</div><div class="repeater-add" onclick="addHeroStat()">＋ Add Stat</div>';
+}
+
+function updateHeroStat(i, key, val) { if(!content.hero.stats[i]) return; content.hero.stats[i][key] = val; }
+function removeHeroStat(i) { content.hero.stats.splice(i,1); renderHeroStats(content.hero.stats); markDirty('hero'); }
+function addHeroStat() { content.hero.stats.push({num:'',label:''}); renderHeroStats(content.hero.stats); markDirty('hero'); }
+
+// ── Hero Preview ──────────────────────────────────────────────
+function updateHeroPreview() {
+  const badge = document.getElementById('hero.badge')?.value || '';
+  const h1 = document.getElementById('hero.h1')?.value || '';
+  const h1span = document.getElementById('hero.h1span')?.value || '';
+  const sub = document.getElementById('hero.subtitle')?.value || '';
+  const stats = content.hero?.stats || [];
+  document.getElementById('hero-preview').innerHTML = `
+    <div class="pv-label">Homepage Hero Preview</div>
+    ${badge ? `<div class="preview-hero-badge">${esc(badge)}</div>` : ''}
+    <div class="preview-hero-h1">${esc(h1)}<br><span class="preview-hero-span">${esc(h1span)}</span></div>
+    <div class="preview-hero-sub">${esc(sub)}</div>
+    <div class="preview-stat-row">${stats.map(s => `<div class="preview-stat"><div class="preview-stat-num">${esc(s.num)}</div><div class="preview-stat-lbl">${esc(s.label)}</div></div>`).join('')}</div>
+  `;
+}
+
+// ── Feature Cards ─────────────────────────────────────────────
+function renderFeatureCards(cards) {
+  const c = document.getElementById('features-cards-editor');
+  c.innerHTML = '<div class="repeater">' + cards.map((card,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-item-title">${esc(card.icon||'')} Card #${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeCard(${i})">✕</button>
+      </div>
+      <div class="grid-3">
+        <div class="field"><label>Icon (emoji)</label><input type="text" value="${esc(card.icon)}" placeholder="⚖️" oninput="updateCard(${i},'icon',this.value);markDirty('features')"></div>
+        <div class="field" style="grid-column:span 2"><label>Title</label><input type="text" value="${esc(card.title)}" placeholder="Feature name" oninput="updateCard(${i},'title',this.value);markDirty('features')"></div>
+      </div>
+      <div class="field"><label>Description</label><textarea rows="2" oninput="updateCard(${i},'desc',this.value);markDirty('features')">${esc(card.desc)}</textarea></div>
+    </div>
+  `).join('') + '</div>';
+}
+function updateCard(i,k,v){if(content.features.cards[i])content.features.cards[i][k]=v}
+function removeCard(i){content.features.cards.splice(i,1);renderFeatureCards(content.features.cards);markDirty('features')}
+function addFeatureCard(){content.features.cards.push({icon:'⭐',title:'',desc:''});renderFeatureCards(content.features.cards);markDirty('features')}
+
+// ── Steps ─────────────────────────────────────────────────────
+function renderSteps(steps) {
+  const c = document.getElementById('steps-editor');
+  c.innerHTML = '<div class="repeater">' + steps.map((s,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-item-title">Step ${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeStep(${i})">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Step Title</label><input type="text" value="${esc(s.title)}" oninput="updateStep(${i},'title',this.value);markDirty('howitworks')"></div>
+        <div class="field"><label>Description</label><input type="text" value="${esc(s.desc)}" oninput="updateStep(${i},'desc',this.value);markDirty('howitworks')"></div>
+      </div>
+    </div>
+  `).join('') + '</div>';
+}
+function updateStep(i,k,v){if(content.howitworks.steps[i])content.howitworks.steps[i][k]=v}
+function removeStep(i){content.howitworks.steps.splice(i,1);renderSteps(content.howitworks.steps);markDirty('howitworks')}
+function addStep(){content.howitworks.steps.push({title:'',desc:''});renderSteps(content.howitworks.steps);markDirty('howitworks')}
+
+// ── Footer Links ──────────────────────────────────────────────
+function renderFooterLinks(links) {
+  const c = document.getElementById('footer-links-editor');
+  c.innerHTML = '<div class="repeater">' + links.map((l,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-item-title">Link #${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeFooterLink(${i})">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Label</label><input type="text" value="${esc(l.label)}" oninput="updateFooterLink(${i},'label',this.value);markDirty('footer')"></div>
+        <div class="field"><label>URL</label><input type="text" value="${esc(l.url)}" oninput="updateFooterLink(${i},'url',this.value);markDirty('footer')"></div>
+      </div>
+    </div>
+  `).join('') + '</div>';
+}
+function updateFooterLink(i,k,v){if(content.footer.links[i])content.footer.links[i][k]=v}
+function removeFooterLink(i){content.footer.links.splice(i,1);renderFooterLinks(content.footer.links);markDirty('footer')}
+function addFooterLink(){content.footer.links.push({label:'',url:'#'});renderFooterLinks(content.footer.links);markDirty('footer')}
+
+// ── Nav Links ─────────────────────────────────────────────────
+function renderNavLinks(links) {
+  const c = document.getElementById('nav-links-editor');
+  c.innerHTML = links.length === 0
+    ? '<p style="font-size:13px;color:var(--text-light);padding:10px 0">No custom nav links. Add one below.</p>'
+    : '<div class="repeater">' + links.map((l,i) => `
+      <div class="repeater-item">
+        <div class="repeater-item-header">
+          <span class="repeater-item-title">Link #${i+1}</span>
+          <button class="btn btn-danger btn-sm" onclick="removeNavLink(${i})">✕</button>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Label</label><input type="text" value="${esc(l.label)}" oninput="updateNavLink(${i},'label',this.value);markDirty('navbar')"></div>
+          <div class="field"><label>URL</label><input type="text" value="${esc(l.url)}" oninput="updateNavLink(${i},'url',this.value);markDirty('navbar')"></div>
+        </div>
+      </div>
+    `).join('') + '</div>';
+}
+function updateNavLink(i,k,v){if(content.navbar.links[i])content.navbar.links[i][k]=v}
+function removeNavLink(i){content.navbar.links.splice(i,1);renderNavLinks(content.navbar.links);markDirty('navbar')}
+function addNavLink(){content.navbar.links.push({label:'',url:'#'});renderNavLinks(content.navbar.links);markDirty('navbar')}
+
+// ── Wizard ────────────────────────────────────────────────────
+function renderWizardTabs(tabs) {
+  const c = document.getElementById('wizard-tabs-editor');
+  c.innerHTML = '<div class="repeater">' + tabs.map((t,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header"><span class="repeater-item-title">Tab ${i+1}</span></div>
+      <div class="field"><label>Tab Label</label><input type="text" value="${esc(t)}" oninput="content.wizard.tabs[${i}]=this.value;markDirty('wizard')"></div>
+    </div>
+  `).join('') + '</div>';
+}
+function renderWizardSteps(steps) {
+  const c = document.getElementById('wizard-steps-editor');
+  c.innerHTML = '<div class="repeater">' + steps.map((s,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header"><span class="repeater-item-title">${esc(s.icon||'')} Step ${i+1}</span></div>
+      <div class="grid-2">
+        <div class="field"><label>Icon (emoji)</label><input type="text" value="${esc(s.icon||'')}" oninput="content.wizard.steps[${i}].icon=this.value;markDirty('wizard')"></div>
+        <div class="field"><label>Title</label><input type="text" value="${esc(s.title)}" oninput="content.wizard.steps[${i}].title=this.value;markDirty('wizard')"></div>
+      </div>
+      <div class="field"><label>Subtitle</label><textarea rows="2" oninput="content.wizard.steps[${i}].sub=this.value;markDirty('wizard')">${esc(s.sub||'')}</textarea></div>
+    </div>
+  `).join('') + '</div>';
+}
+
+// ── About Team ────────────────────────────────────────────────
+function renderTeam(team) {
+  const c = document.getElementById('team-editor');
+  c.innerHTML = '<div class="repeater">' + team.map((m,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-item-title">Member #${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeTeamMember(${i})">✕</button>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label>Name</label><input type="text" value="${esc(m.name)}" oninput="updateTeam(${i},'name',this.value);markDirty('about')"></div>
+        <div class="field"><label>Role / Title</label><input type="text" value="${esc(m.role)}" oninput="updateTeam(${i},'role',this.value);markDirty('about')"></div>
+      </div>
+      <div class="field"><label>Bio (short)</label><textarea rows="2" oninput="updateTeam(${i},'bio',this.value);markDirty('about')">${esc(m.bio||'')}</textarea></div>
+    </div>
+  `).join('') + '</div>';
+}
+function updateTeam(i,k,v){if(content.about.team[i])content.about.team[i][k]=v}
+function removeTeamMember(i){content.about.team.splice(i,1);renderTeam(content.about.team);markDirty('about')}
+function addTeamMember(){content.about.team.push({name:'',role:'',bio:''});renderTeam(content.about.team);markDirty('about')}
+
+// ── FAQ ───────────────────────────────────────────────────────
+function renderFAQItems(items) {
+  const c = document.getElementById('faq-editor');
+  c.innerHTML = '<div class="repeater">' + items.map((item,i) => `
+    <div class="repeater-item">
+      <div class="repeater-item-header">
+        <span class="repeater-item-title">FAQ #${i+1}</span>
+        <button class="btn btn-danger btn-sm" onclick="removeFAQ(${i})">✕</button>
+      </div>
+      <div class="field"><label>Question</label><input type="text" value="${esc(item.q)}" oninput="updateFAQ(${i},'q',this.value);markDirty('faq')"></div>
+      <div class="field"><label>Answer</label><textarea rows="3" oninput="updateFAQ(${i},'a',this.value);markDirty('faq')">${esc(item.a||'')}</textarea></div>
+    </div>
+  `).join('') + '</div>';
+}
+function updateFAQ(i,k,v){if(content.faq.items[i])content.faq.items[i][k]=v}
+function removeFAQ(i){content.faq.items.splice(i,1);renderFAQItems(content.faq.items);markDirty('faq')}
+function addFAQ(){content.faq.items.push({q:'',a:''});renderFAQItems(content.faq.items);markDirty('faq')}
+
+// ── Tags ──────────────────────────────────────────────────────
+const tagData = {};
+function renderTags(containerId, tags, key) {
+  tagData[key] = [...tags];
+  const c = document.getElementById(containerId);
+  const inp = c.querySelector('input');
+  c.querySelectorAll('.tag').forEach(t => t.remove());
+  tags.forEach((tag, i) => {
+    const el = document.createElement('span');
+    el.className = 'tag';
+    el.innerHTML = `${esc(tag)} <span class="tag-del" onclick="removeTag('${key}','${containerId}',${i})">×</span>`;
+    c.insertBefore(el, inp);
+  });
+}
+function removeTag(key, containerId, i) {
+  tagData[key].splice(i,1);
+  renderTags(containerId, tagData[key], key);
+  syncTagsToContent(key);
+}
+function handleTagInput(e, key) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,$/, '');
+    if (val && !tagData[key].includes(val)) {
+      tagData[key].push(val);
+      const cid = e.target.closest('.tags-input').id;
+      renderTags(cid, tagData[key], key);
+      syncTagsToContent(key);
+    }
+    e.target.value = '';
+  }
+}
+function syncTagsToContent(key) {
+  if (key === 'laws') { content.lawsection.laws = tagData[key]; markDirty('lawsection'); }
+  if (key === 'seo-keywords') { content.seo.keywords = tagData[key]; markDirty('seo'); }
+}
+
+// ── Banner Preview ────────────────────────────────────────────
+function updateBannerPreview() {
+  const show = document.getElementById('banners.showDemo')?.checked;
+  const txt = document.getElementById('banners.demoText')?.value || '';
+  const p = document.getElementById('banner-preview');
+  if (!p) return;
+  p.innerHTML = show ? `<div class="banner-preview">${esc(txt)}</div>` : '<div style="font-size:12px;color:var(--text-light);margin-top:8px;padding:8px">Banner is hidden. Enable the toggle to show it.</div>';
+}
+
+// ── Utility ───────────────────────────────────────────────────
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── Auto-save on visibility change ───────────────────────────
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && dirtyPanels.size > 0) saveAll();
+});
+
+// ── Keyboard shortcut Ctrl+S ──────────────────────────────────
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); saveAll(); }
+});
+
+// ── Boot ──────────────────────────────────────────────────────
+init();
+
+/* ═══════════════════════════════════════════════════════════════
+   USERS PANEL
+═══════════════════════════════════════════════════════════════ */
+let allUsers = [], allLawyers = [];
+
+async function loadUsers() {
+  try {
+    const token = localStorage.getItem('sl_token') || sessionStorage.getItem('sl_token') || '';
+    const r = await fetch('/api/admin/users', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!r.ok) throw new Error('API error');
+    const data = await r.json();
+    allUsers = data.users || data || [];
+    renderUsersTable(allUsers);
+    document.getElementById('kpi-users').textContent = allUsers.length;
+    document.getElementById('userCount').textContent = allUsers.length;
+    document.getElementById('userActive').textContent = allUsers.filter(u => u.isActive !== false).length;
+    document.getElementById('userLawyers').textContent = allUsers.filter(u => u.role === 'lawyer').length;
+  } catch(e) {
+    renderMockUsers();
+  }
+}
+
+function renderMockUsers() {
+  const mock = [
+    { name:'Priya Sharma', email:'priya@example.com', role:'user', createdAt:'2025-01-15', isActive:true },
+    { name:'Rajesh Kumar', email:'rajesh@example.com', role:'user', createdAt:'2025-02-03', isActive:true },
+    { name:'Advocate Mehta', email:'mehta@example.com', role:'lawyer', createdAt:'2025-01-28', isActive:true },
+    { name:'Nasreen Begum', email:'nasreen@example.com', role:'user', createdAt:'2025-03-10', isActive:false },
+    { name:'Admin', email:'admin@satlegal.in', role:'admin', createdAt:'2024-12-01', isActive:true },
+  ];
+  allUsers = mock;
+  renderUsersTable(mock);
+  document.getElementById('kpi-users').textContent = mock.length;
+  document.getElementById('userCount').textContent = mock.length;
+  document.getElementById('userActive').textContent = mock.filter(u => u.isActive !== false).length;
+  document.getElementById('userLawyers').textContent = mock.filter(u => u.role === 'lawyer').length;
+}
+
+function renderUsersTable(users) {
+  const roleColors = { admin: '#C0392B', lawyer: '#138808', user: '#FF9933' };
+  const tbody = document.getElementById('usersTableBody');
+  if (!users.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="padding:32px;text-align:center;color:var(--text-light)">No users found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = users.map(u => `
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:12px 16px;font-weight:600">${esc(u.name||'—')}</td>
+      <td style="padding:12px 16px;color:var(--text-light)">${esc(u.email||'—')}</td>
+      <td style="padding:12px 16px">
+        <span style="background:${roleColors[u.role]||'#999'}22;color:${roleColors[u.role]||'#999'};padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700;text-transform:uppercase">
+          ${esc(u.role||'user')}
+        </span>
+      </td>
+      <td style="padding:12px 16px;color:var(--text-light);font-size:12px">${u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '—'}</td>
+      <td style="padding:12px 16px">
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline btn-sm" onclick="viewUser('${esc(u.email||'')}')">View</button>
+          ${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deactivateUser('${esc(u.email||'')}')">Deactivate</button>` : ''}
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function filterUsers() {
+  const q = (document.getElementById('userSearch').value||'').toLowerCase();
+  const role = document.getElementById('userRoleFilter').value;
+  let filtered = allUsers;
+  if (q) filtered = filtered.filter(u => (u.name||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q));
+  if (role) filtered = filtered.filter(u => u.role === role);
+  renderUsersTable(filtered);
+}
+
+function viewUser(email) { showToast('Opening user: ' + email, 'info'); }
+function deactivateUser(email) {
+  if (!confirm('Deactivate user: ' + email + '?')) return;
+  showToast('User deactivated (demo — connect API for real action)', 'success');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LAWYERS PANEL
+═══════════════════════════════════════════════════════════════ */
+async function loadLawyers() {
+  try {
+    const token = localStorage.getItem('sl_token') || sessionStorage.getItem('sl_token') || '';
+    const r = await fetch('/api/admin/lawyers', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!r.ok) throw new Error('API error');
+    const data = await r.json();
+    allLawyers = data.lawyers || data || [];
+    renderLawyersTable(allLawyers);
+  } catch(e) {
+    renderMockLawyers();
+  }
+}
+
+function renderMockLawyers() {
+  const mock = [
+    { name:'Adv. Suresh Mehta', email:'mehta@example.com', specialisation:'Family Law', barNumber:'MH/1234/2010', status:'approved' },
+    { name:'Adv. Kavita Singh', email:'kavita@example.com', specialisation:'Criminal Law', barNumber:'DL/5678/2015', status:'pending' },
+    { name:'Adv. Rajan Nair', email:'rajan@example.com', specialisation:'Property Law', barNumber:'KL/9012/2008', status:'approved' },
+    { name:'Adv. Fatima Khan', email:'fatima@example.com', specialisation:'Cyber Law', barNumber:'KA/3456/2019', status:'pending' },
+  ];
+  allLawyers = mock;
+  renderLawyersTable(mock);
+  const pending = mock.filter(l => l.status === 'pending');
+  if (pending.length) {
+    document.getElementById('lawyerPendingAlert').style.display = 'block';
+    document.getElementById('lawyerPendingCount').textContent = pending.length + ' lawyer(s) awaiting approval';
+  }
+  document.getElementById('kpi-lawyers').textContent = mock.filter(l => l.status === 'approved').length;
+}
+
+function renderLawyersTable(lawyers) {
+  const statusConfig = {
+    approved: ['#138808', '#F0FBF0', 'Approved'],
+    pending:  ['#FF9933', '#FFF4E6', 'Pending'],
+    rejected: ['#C0392B', '#FDECEA', 'Rejected']
+  };
+  const tbody = document.getElementById('lawyersTableBody');
+  if (!lawyers.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="padding:32px;text-align:center;color:var(--text-light)">No lawyers found</td></tr>';
+    return;
+  }
+  tbody.innerHTML = lawyers.map(l => {
+    const [sc, bg, label] = statusConfig[l.status] || statusConfig.pending;
+    return `
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:12px 16px;font-weight:600">${esc(l.name||'—')}</td>
+      <td style="padding:12px 16px;color:var(--text-light)">${esc(l.email||'—')}</td>
+      <td style="padding:12px 16px">${esc(l.specialisation||'—')}</td>
+      <td style="padding:12px 16px;font-size:12px;color:var(--text-light)">${esc(l.barNumber||'—')}</td>
+      <td style="padding:12px 16px">
+        <span style="background:${bg};color:${sc};padding:2px 10px;border-radius:10px;font-size:11px;font-weight:700">${label}</span>
+      </td>
+      <td style="padding:12px 16px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${l.status === 'pending' ? `
+            <button class="btn btn-success btn-sm" onclick="approveLawyer('${esc(l.email||'')}')">✓ Approve</button>
+            <button class="btn btn-danger btn-sm" onclick="rejectLawyer('${esc(l.email||'')}')">✕ Reject</button>
+          ` : `<button class="btn btn-outline btn-sm" onclick="viewLawyer('${esc(l.email||'')}')">View Profile</button>`}
+        </div>
+      </td>
+    </tr>`
+  }).join('');
+}
+
+function filterLawyers() {
+  const status = document.getElementById('lawyerStatusFilter').value;
+  renderLawyersTable(status ? allLawyers.filter(l => l.status === status) : allLawyers);
+}
+
+function approveLawyer(email) {
+  showToast('Lawyer approved: ' + email, 'success');
+  allLawyers = allLawyers.map(l => l.email === email ? {...l, status:'approved'} : l);
+  renderLawyersTable(allLawyers);
+}
+function rejectLawyer(email) {
+  if (!confirm('Reject lawyer: ' + email + '?')) return;
+  allLawyers = allLawyers.map(l => l.email === email ? {...l, status:'rejected'} : l);
+  renderLawyersTable(allLawyers);
+  showToast('Lawyer rejected', 'error');
+}
+function viewLawyer(email) { showToast('Opening profile: ' + email, 'info'); }
+
+/* ═══════════════════════════════════════════════════════════════
+   ANALYTICS PANEL
+═══════════════════════════════════════════════════════════════ */
+async function loadAnalytics() {
+  try {
+    const token = localStorage.getItem('sl_token') || sessionStorage.getItem('sl_token') || '';
+    const r = await fetch('/api/admin/analytics/summary', { headers: { 'Authorization': 'Bearer ' + token } });
+    if (!r.ok) throw new Error();
+    const data = await r.json();
+    document.getElementById('kpi-searches').textContent = data.totalSearches || '—';
+    if (data.topLaws) renderTopLaws(data.topLaws);
+  } catch(e) {
+    renderMockAnalytics();
+  }
+  loadInquiries();
+}
+
+function renderMockAnalytics() {
+  const topLaws = [
+    { name:'Family – Divorce (Contested)', count:284 },
+    { name:'Criminal – Cheque Bounce', count:198 },
+    { name:'Cyber – Online Fraud', count:176 },
+    { name:'Family – Domestic Violence', count:152 },
+    { name:'Property – RERA Disputes', count:134 },
+    { name:'Criminal – BNS Fraud', count:98 },
+    { name:'Family – Muslim Divorce', count:87 },
+    { name:'Criminal – SC/ST Act', count:64 },
+  ];
+  document.getElementById('kpi-searches').textContent = '1,347';
+  renderTopLaws(topLaws);
+}
+
+function renderTopLaws(laws) {
+  const max = Math.max(...laws.map(l => l.count));
+  const colors = ['#FF9933','#E07000','#138808','#0D3D0D','#B35100','#1A6B1A','#7A3800','#145214'];
+  document.getElementById('topLawsChart').innerHTML = laws.map((l,i) => `
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:13px;font-weight:600;color:var(--text)">${esc(l.name)}</span>
+        <span style="font-size:12px;color:var(--text-light);font-weight:700">${l.count} searches</span>
+      </div>
+      <div style="background:var(--border);border-radius:4px;height:8px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(l.count/max*100)}%;background:${colors[i%colors.length]};border-radius:4px;transition:width .6s ease"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function loadInquiries() {
+  const mock = [
+    { user:'Priya S.', summary:'Husband abusive, want divorce + custody', laws:'Family – Divorce, Domestic Violence', date:'2025-05-10' },
+    { user:'Ravi K.', summary:'Builder not giving possession of flat for 3 years', laws:'Property – RERA', date:'2025-05-09' },
+    { user:'Nasreen B.', summary:'Husband gave triple talaq on WhatsApp', laws:'Family – Muslim Divorce', date:'2025-05-09' },
+    { user:'Mohan L.', summary:'Lost ₹40,000 to UPI scam', laws:'Cyber – Online Fraud', date:'2025-05-08' },
+    { user:'Sunita T.', summary:'Government acquired my land, low compensation', laws:'Property – Land Acquisition', date:'2025-05-08' },
+  ];
+  const filter = document.getElementById('inquiryFilter').value;
+  const filtered = filter === 'all' ? mock : mock.filter(i => i.laws.toLowerCase().includes(filter));
+  document.getElementById('inquiriesTableBody').innerHTML = filtered.map(i => `
+    <tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:12px 16px;font-weight:600">${esc(i.user)}</td>
+      <td style="padding:12px 16px;color:var(--text);max-width:280px">${esc(i.summary)}</td>
+      <td style="padding:12px 16px">
+        ${i.laws.split(',').map(l => `<span style="background:var(--sf-100);color:var(--sf-800);padding:2px 8px;border-radius:8px;font-size:11px;font-weight:600;display:inline-block;margin:2px">${esc(l.trim())}</span>`).join('')}
+      </td>
+      <td style="padding:12px 16px;color:var(--text-light);font-size:12px;white-space:nowrap">${esc(i.date)}</td>
+    </tr>
+  `).join('');
+}
+
+// ── Hook panel switch to load data lazily ─────────────────────
+const _origSwitchPanel = switchPanel;
+function switchPanel(id, el) {
+  _origSwitchPanel(id, el);
+  if (id === 'users') loadUsers();
+  if (id === 'lawyers') loadLawyers();
+  if (id === 'analytics') loadAnalytics();
+  if (id === 'cases') loadCases();
+  if (id === 'team') loadTeam();
+  if (id === 'custom-sections') loadCustomSections();
+  if (id === 'lawfirms') loadFirmsPanel();
+}
+
+/* ════════════════════════════════════════════════
+   TEAM MEMBERS
+════════════════════════════════════════════════ */
+function getTeam(){try{return JSON.parse(localStorage.getItem('sl_cms_team')||'[]')}catch(e){return[]}}
+function saveTeam(t){try{localStorage.setItem('sl_cms_team',JSON.stringify(t))}catch(e){}}
+
+function loadTeam(){
+  const team=getTeam();
+  const c=document.getElementById('teamList');
+  if(!team.length){c.innerHTML='<p style="color:var(--text-light);font-size:14px;padding:20px;text-align:center">No team members added yet. Add your first team member above.</p>';return}
+  c.innerHTML=team.map((m,i)=>`
+    <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px">
+      <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--gr-600),var(--gr-800));display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;flex-shrink:0">${escHtmlAdmin(m.avatar||m.name.slice(0,2).toUpperCase())}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:14px;color:var(--gr-800)">${escHtmlAdmin(m.name)}</div>
+        <div style="font-size:12px;color:var(--sf-700);font-weight:600">${escHtmlAdmin(m.role)}</div>
+        <div style="font-size:12px;color:var(--text-light);margin-top:4px">${escHtmlAdmin(m.spec||'')} ${m.exp?'· '+m.exp:''}</div>
+        ${m.bio?`<div style="font-size:12px;color:var(--text-light);margin-top:6px;font-style:italic">${escHtmlAdmin(m.bio)}</div>`:''}
+      </div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        ${m.linkedin?`<a href="${escHtmlAdmin(m.linkedin)}" target="_blank" style="background:var(--gr-50);color:var(--gr-700);border:1px solid var(--gr-100);padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600">🔗 LinkedIn</a>`:''}
+        <button onclick="removeTeamMember(${i})" style="background:var(--danger-lt);color:var(--danger);border:1px solid #FFCDD2;padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer">🗑️</button>
+      </div>
+    </div>`).join('');
+}
+
+function addTeamMember(){
+  const name=document.getElementById('tm-name').value.trim();
+  const role=document.getElementById('tm-role').value.trim();
+  if(!name||!role){showToast('Name and Designation are required.','error');return}
+  const member={name,role,spec:document.getElementById('tm-spec').value.trim(),
+    exp:document.getElementById('tm-exp').value.trim(),linkedin:document.getElementById('tm-linkedin').value.trim(),
+    avatar:document.getElementById('tm-avatar').value.trim(),bio:document.getElementById('tm-bio').value.trim()};
+  const team=getTeam();team.push(member);saveTeam(team);
+  ['tm-name','tm-role','tm-spec','tm-exp','tm-linkedin','tm-avatar','tm-bio'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  loadTeam();showToast('Team member added successfully!','success');
+}
+
+function removeTeamMember(i){
+  if(!confirm('Remove this team member?'))return;
+  const team=getTeam();team.splice(i,1);saveTeam(team);loadTeam();
+  showToast('Team member removed.','info');
+}
+
+/* ════════════════════════════════════════════════
+   CUSTOM SECTIONS
+════════════════════════════════════════════════ */
+function getCSections(){try{return JSON.parse(localStorage.getItem('sl_cms_sections')||'[]')}catch(e){return[]}}
+function saveCSections(s){try{localStorage.setItem('sl_cms_sections',JSON.stringify(s))}catch(e){}}
+
+const CSTYPE_ICONS={announcement:'📢',news:'📰',cta:'🔗',text:'📝'};
+
+function loadCustomSections(){
+  const secs=getCSections();
+  const c=document.getElementById('customSectionsList');
+  if(!secs.length){c.innerHTML='<p style="color:var(--text-light);font-size:14px;padding:20px;text-align:center">No custom sections added yet.</p>';return}
+  c.innerHTML=secs.map((s,i)=>`
+    <div style="padding:16px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;${!s.active?'opacity:.5':''}">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:18px">${CSTYPE_ICONS[s.type]||'📝'}</span>
+          <span style="font-weight:700;font-size:14px;color:var(--gr-800)">${escHtmlAdmin(s.title)}</span>
+          <span style="font-size:10px;background:${s.active?'var(--gr-50)':'var(--bg)'};color:${s.active?'var(--gr-600)':'var(--text-light)'};border:1px solid ${s.active?'var(--gr-200)':'var(--border)'};padding:2px 8px;border-radius:8px;font-weight:700">${s.active?'ACTIVE':'INACTIVE'}</span>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button onclick="toggleCSection(${i})" style="background:var(--sf-100);color:var(--sf-700);border:1px solid var(--sf-200);padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer">${s.active?'Deactivate':'Activate'}</button>
+          <button onclick="removeCS(${i})" style="background:var(--danger-lt);color:var(--danger);border:1px solid #FFCDD2;padding:5px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer">🗑️</button>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text-light);line-height:1.6">${escHtmlAdmin(s.content)}</p>
+      ${s.btnText?`<div style="margin-top:8px"><a href="${escHtmlAdmin(s.btnUrl||'#')}" style="background:var(--sf-500);color:#fff;padding:5px 14px;border-radius:6px;font-size:12px;font-weight:700;display:inline-block">${escHtmlAdmin(s.btnText)}</a></div>`:''}
+    </div>`).join('');
+}
+
+function addCustomSection(){
+  const title=document.getElementById('cs-title').value.trim();
+  const content=document.getElementById('cs-content').value.trim();
+  if(!title||!content){showToast('Title and content are required.','error');return}
+  const sec={title,content,type:document.getElementById('cs-type').value,
+    btnText:document.getElementById('cs-btn-text').value.trim(),
+    btnUrl:document.getElementById('cs-btn-url').value.trim(),
+    active:document.getElementById('cs-active').checked,
+    createdAt:new Date().toLocaleDateString('en-IN')};
+  const secs=getCSections();secs.push(sec);saveCSections(secs);
+  ['cs-title','cs-content','cs-btn-text','cs-btn-url'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});
+  loadCustomSections();showToast('Custom section added!','success');
+}
+
+function toggleCSection(i){const secs=getCSections();secs[i].active=!secs[i].active;saveCSections(secs);loadCustomSections()}
+function removeCS(i){if(!confirm('Delete this section?'))return;const secs=getCSections();secs.splice(i,1);saveCSections(secs);loadCustomSections();}
+
+/* ════════════════════════════════════════════════════════════
+   CASES PANEL – reads from localStorage 'sl_cases'
+════════════════════════════════════════════════════════════ */
+let _allCases = [];
+
+function loadCases() {
+  try {
+    _allCases = JSON.parse(localStorage.getItem('sl_cases') || '[]');
+  } catch(e) { _allCases = []; }
+
+  // KPIs
+  const total = _allCases.length;
+  const strong = _allCases.filter(c => c.winLevel === 'Strong').length;
+  const moderate = _allCases.filter(c => c.winLevel === 'Moderate').length;
+  const avgWin = total ? Math.round(_allCases.reduce((s,c) => s + (c.winPercent||0), 0) / total) : 0;
+  document.getElementById('kpiTotal').textContent = total;
+  document.getElementById('kpiStrong').textContent = strong;
+  document.getElementById('kpiModerate').textContent = moderate;
+  document.getElementById('kpiAvgWin').textContent = avgWin + '%';
+
+  renderCasesTable(_allCases);
+}
+
+function renderCasesTable(cases) {
+  const tbody = document.getElementById('casesTableBody');
+  if (!cases.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="padding:40px;text-align:center;color:var(--text-light)">No cases found. Cases are saved here when users complete the legal analysis on the main site.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = cases.map(c => {
+    const winColor = c.winLevel === 'Strong' ? 'var(--gr-500)' : c.winLevel === 'Moderate' ? 'var(--sf-600)' : 'var(--danger)';
+    const lawsStr = (c.laws || []).slice(0,2).join(', ') + ((c.laws||[]).length > 2 ? ' +' + (c.laws.length-2) : '');
+    return `<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:10px 12px;font-weight:700;font-size:12px;color:var(--gr-700);white-space:nowrap">${escHtmlAdmin(c.id||'—')}</td>
+      <td style="padding:10px 12px;font-size:13px;white-space:nowrap">${escHtmlAdmin(c.phone||'—')}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text-light);max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${escHtmlAdmin(c.issue||'')}">${escHtmlAdmin((c.issue||'').slice(0,80))}${(c.issue||'').length>80?'…':''}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text)">${escHtmlAdmin(lawsStr||'—')}</td>
+      <td style="padding:10px 12px;white-space:nowrap">
+        <span style="background:${winColor}22;color:${winColor};padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700">${escHtmlAdmin(c.winLevel||'—')} ${c.winPercent||0}%</span>
+      </td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text-light)">${c.filesUploaded||0} file${c.filesUploaded!==1?'s':''}</td>
+      <td style="padding:10px 12px;font-size:12px;color:var(--text-light);white-space:nowrap">${escHtmlAdmin(c.timestamp||'—')}</td>
+    </tr>`;
+  }).join('');
+}
+
+function filterCases() {
+  const q = (document.getElementById('caseSearch').value || '').toLowerCase();
+  const wf = document.getElementById('caseWinFilter').value;
+  const filtered = _allCases.filter(c => {
+    const matchQ = !q || (c.id||'').toLowerCase().includes(q) || (c.phone||'').includes(q) || (c.issue||'').toLowerCase().includes(q);
+    const matchW = !wf || c.winLevel === wf;
+    return matchQ && matchW;
+  });
+  renderCasesTable(filtered);
+}
+
+function exportCasesCSV() {
+  if (!_allCases.length) { showToast('No cases to export.', 'info'); return; }
+  const header = ['Case ID','Phone','Issue Summary','Laws Matched','Win Level','Win %','Files Uploaded','Date'];
+  const rows = _allCases.map(c => [
+    c.id||'', c.phone||'', (c.issue||'').replace(/"/g,'""'),
+    (c.laws||[]).join('; '), c.winLevel||'', c.winPercent||0,
+    c.filesUploaded||0, c.timestamp||''
+  ]);
+  const csv = [header, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = `satlegal-cases-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  showToast('Cases exported as CSV!', 'success');
+}
+
+function clearAllCases() {
+  if (!confirm('Are you sure you want to clear ALL case records from local storage? This cannot be undone.')) return;
+  localStorage.removeItem('sl_cases');
+  _allCases = [];
+  loadCases();
+  showToast('All case records cleared.', 'info');
+}
+
+function escHtmlAdmin(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Toast override (if not already defined) ───────────────────
+if (typeof showToast === 'undefined') {
+  window.showToast = function(msg, type) {
+    const t = document.getElementById('toast');
+    const icon = document.getElementById('toast-icon');
+    const msgEl = document.getElementById('toast-msg');
+    if (!t) return;
+    icon.textContent = type === 'error' ? '❌' : type === 'success' ? '✅' : 'ℹ️';
+    msgEl.textContent = msg;
+    t.className = 'show' + (type === 'error' ? ' error' : '');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+  };
+}
+
+// ══════════════════════════════════════════════════════════════
+// LAW FIRM REGISTRY
+// ══════════════════════════════════════════════════════════════
+let _firms = [];
+
+function loadFirmsPanel() {
+  try { _firms = JSON.parse(localStorage.getItem('sl_law_firms') || '[]'); } catch(e) { _firms = []; }
+  if (!_firms.length) {
+    _firms = [
+      {name:'Sharma & Associates',barno:'BCI/MH/2012/1234',specs:['Family Law','Divorce & Matrimonial','Succession & Inheritance'],city:'Mumbai',state:'Maharashtra',phone:'+91 98201 45678',email:'info@sharmaassociates.in',bio:'15+ years in family law and succession matters.',icon:'⚖️',status:'active',fee:2500,registeredAt:new Date().toISOString()},
+      {name:'Kapoor Legal Consultants',barno:'BCI/DL/2015/5678',specs:['Property & Real Estate','Civil Litigation','Land Acquisition'],city:'New Delhi',state:'Delhi',phone:'+91 98110 23456',email:'info@kaporlegal.in',bio:'Specialists in property disputes and RERA complaints.',icon:'🏛️',status:'active',fee:2500,registeredAt:new Date().toISOString()},
+      {name:'R. Krishnamurthy & Co.',barno:'BCI/KA/2010/9012',specs:['Criminal Law','Cyber Law','IP & Trademark'],city:'Bengaluru',state:'Karnataka',phone:'+91 98440 34567',email:'info@rklaw.in',bio:'Expert criminal defence and cyber crime lawyers.',icon:'👨‍⚖️',status:'active',fee:2500,registeredAt:new Date().toISOString()},
+    ];
+    _saveFirms();
+  }
+  _updateFirmStats();
+  renderFirmsList();
+}
+
+function _saveFirms() {
+  try { localStorage.setItem('sl_law_firms', JSON.stringify(_firms)); } catch(e) {}
+}
+
+function _updateFirmStats() {
+  const active = _firms.filter(f => f.status === 'active').length;
+  const el_a = document.getElementById('lf-stat-active');
+  const el_t = document.getElementById('lf-stat-total');
+  const el_s = document.getElementById('lf-stat-specs');
+  if (el_a) el_a.textContent = active;
+  if (el_t) el_t.textContent = _firms.length;
+  const allSpecs = new Set();
+  _firms.forEach(f => (f.specs||[]).forEach(s => allSpecs.add(s)));
+  if (el_s) el_s.textContent = allSpecs.size;
+  const cv = document.getElementById('lf-coverage');
+  if (!cv) return;
+  if (!allSpecs.size) { cv.innerHTML = '<span style="font-size:13px;color:var(--text-light)">No firms registered yet.</span>'; return; }
+  const specCounts = {};
+  _firms.filter(f=>f.status==='active').forEach(f=>(f.specs||[]).forEach(s=>{specCounts[s]=(specCounts[s]||0)+1}));
+  cv.innerHTML = Object.entries(specCounts).map(([s,c])=>`<span style="background:var(--gr-50);border:1px solid var(--gr-100);color:var(--gr-700);font-size:11px;font-weight:700;padding:3px 10px;border-radius:10px">${escHtmlAdmin(s)} <b>(${c})</b></span>`).join('');
+}
+
+function renderFirmsList() {
+  const q = (document.getElementById('lf-search')||{value:''}).value.toLowerCase();
+  const st = (document.getElementById('lf-filter')||{value:''}).value;
+  const filtered = _firms.filter(f => {
+    const mq = !q || f.name.toLowerCase().includes(q) || (f.specs||[]).some(s=>s.toLowerCase().includes(q));
+    const ms = !st || f.status === st;
+    return mq && ms;
+  });
+  const el = document.getElementById('lf-firms-list');
+  if (!el) return;
+  if (!filtered.length) { el.innerHTML = '<div style="text-align:center;padding:28px;color:var(--text-light);font-size:13px">No firms match your filter.</div>'; return; }
+  el.innerHTML = filtered.map(f => {
+    const i = _firms.indexOf(f);
+    return `<div class="lf-firm-row${f.status==='inactive'?' inactive':''}">
+      <div class="lf-firm-icon">${f.icon||'⚖️'}</div>
+      <div class="lf-firm-body">
+        <div class="lf-firm-name">${escHtmlAdmin(f.name)} <span class="lf-status-badge ${f.status||'active'}">${f.status||'active'}</span></div>
+        <div class="lf-firm-spec">${(f.specs||[]).join(' · ')||'No specializations'}</div>
+        <div class="lf-firm-meta">📍 ${escHtmlAdmin(f.city||'')}${f.state?', '+escHtmlAdmin(f.state):''} &nbsp;|&nbsp; 📞 ${escHtmlAdmin(f.phone||'—')} &nbsp;|&nbsp; 💰 ₹${f.fee||2500}/session${f.barno?' &nbsp;|&nbsp; Bar: '+escHtmlAdmin(f.barno):''}</div>
+        ${f.bio?`<div style="font-size:11px;color:var(--text-light);margin-top:3px">${escHtmlAdmin(f.bio.slice(0,100))}${f.bio.length>100?'...':''}</div>`:''}
+      </div>
+      <div class="lf-firm-actions">
+        <button class="lf-act-btn lf-act-edit" onclick="editFirmEntry(${i})">✏️ Edit</button>
+        <button class="lf-act-btn lf-act-toggle" onclick="toggleFirmStatus(${i})">${f.status==='active'?'⏸ Pause':'▶ Activate'}</button>
+        <button class="lf-act-btn lf-act-del" onclick="deleteFirmEntry(${i})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleLFForm() {
+  const fw = document.getElementById('lf-form-wrap');
+  if (!fw) return;
+  const open = fw.style.display !== 'none';
+  if (open) { fw.style.display = 'none'; return; }
+  document.getElementById('lf-edit-idx').value = '-1';
+  document.getElementById('lf-form-title').textContent = '➕ Register New Law Firm';
+  ['lf-name','lf-barno','lf-city','lf-phone','lf-email','lf-website','lf-bio'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('lf-icon').value = '⚖️';
+  document.getElementById('lf-fee').value = '2500';
+  document.getElementById('lf-state').value = '';
+  document.getElementById('lf-status').value = 'active';
+  document.querySelectorAll('#lf-spec-tags .lf-spec-tag').forEach(t => t.classList.remove('sel'));
+  fw.style.display = 'block';
+  fw.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function editFirmEntry(i) {
+  const f = _firms[i];
+  if (!f) return;
+  document.getElementById('lf-edit-idx').value = i;
+  document.getElementById('lf-form-title').textContent = '✏️ Edit Law Firm';
+  document.getElementById('lf-name').value = f.name||'';
+  document.getElementById('lf-barno').value = f.barno||'';
+  document.getElementById('lf-city').value = f.city||'';
+  document.getElementById('lf-state').value = f.state||'';
+  document.getElementById('lf-phone').value = f.phone||'';
+  document.getElementById('lf-email').value = f.email||'';
+  document.getElementById('lf-website').value = f.website||'';
+  document.getElementById('lf-bio').value = f.bio||'';
+  document.getElementById('lf-icon').value = f.icon||'⚖️';
+  document.getElementById('lf-fee').value = f.fee||2500;
+  document.getElementById('lf-status').value = f.status||'active';
+  document.querySelectorAll('#lf-spec-tags .lf-spec-tag').forEach(t => {
+    t.classList.toggle('sel', (f.specs||[]).includes(t.dataset.spec));
+  });
+  const fw = document.getElementById('lf-form-wrap');
+  fw.style.display = 'block';
+  fw.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function saveFirmEntry() {
+  const name = document.getElementById('lf-name').value.trim();
+  const city = document.getElementById('lf-city').value.trim();
+  if (!name) { showToast('Firm name is required.', 'error'); return; }
+  if (!city) { showToast('City is required.', 'error'); return; }
+  const specs = Array.from(document.querySelectorAll('#lf-spec-tags .lf-spec-tag.sel')).map(t=>t.dataset.spec);
+  const state = document.getElementById('lf-state').value;
+  const firm = {
+    name, barno: document.getElementById('lf-barno').value.trim(),
+    specs, specialty: specs.join(' · '),
+    city, state,
+    location: city + (state ? ', '+state : ''),
+    phone: document.getElementById('lf-phone').value.trim(),
+    email: document.getElementById('lf-email').value.trim(),
+    website: document.getElementById('lf-website').value.trim(),
+    bio: document.getElementById('lf-bio').value.trim(),
+    icon: document.getElementById('lf-icon').value.trim() || '⚖️',
+    status: document.getElementById('lf-status').value,
+    fee: parseInt(document.getElementById('lf-fee').value)||2500,
+    updatedAt: new Date().toISOString()
+  };
+  const idx = parseInt(document.getElementById('lf-edit-idx').value);
+  if (idx >= 0) {
+    firm.registeredAt = _firms[idx].registeredAt;
+    _firms[idx] = firm;
+    showToast('Firm updated successfully!', 'success');
+  } else {
+    firm.registeredAt = new Date().toISOString();
+    _firms.push(firm);
+    showToast('New firm registered. They are now visible to matching users.', 'success');
+  }
+  _saveFirms();
+  document.getElementById('lf-form-wrap').style.display = 'none';
+  _updateFirmStats();
+  renderFirmsList();
+}
+
+function toggleFirmStatus(i) {
+  _firms[i].status = _firms[i].status === 'active' ? 'inactive' : 'active';
+  _saveFirms();
+  showToast('Firm ' + (_firms[i].status==='active'?'activated':'paused') + '.', 'success');
+  _updateFirmStats(); renderFirmsList();
+}
+
+function deleteFirmEntry(i) {
+  if (!confirm('Delete "' + _firms[i].name + '"? This cannot be undone.')) return;
+  _firms.splice(i, 1);
+  _saveFirms();
+  showToast('Firm deleted.', 'error');
+  _updateFirmStats(); renderFirmsList();
+}
+
+// ── Boot ──────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
